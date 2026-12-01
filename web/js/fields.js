@@ -36,7 +36,7 @@ export const FIELDS = {
   roe:       { label: 'ÖK kârlılığı',     f: fmt.pctPlain, pct: 1, color: 1, title: 'Özkaynak kârlılığı (ROE)' },
   de:        { label: 'Borç/ÖK',          f: fmt.x },
   freeFloat: { label: 'Halka açıklık',    f: fmt.pctPlain, pct: 1 },
-  revGrowth: { label: 'Satış büyümesi (TL)', f: fmt.pct, pct: 1, color: 1, title: 'Yılbaşından bu yana, geçen yılın aynı dönemine göre (TL; enflasyon muhasebesi nedeniyle büyük kısmı enflasyondur)' },
+  revGrowth: { label: 'Satış büyümesi (TL)', f: fmt.pct, pct: 1, color: 1, title: 'Yılbaşından bu yana, geçen yılın aynı dönemine göre (TL; enflasyon muhasebesi ve fiyat artışlarından etkilenir)' },
   epsGrowth: { label: 'Kâr büyümesi (TL)', f: fmt.pct, pct: 1, color: 1, title: 'Yılbaşından bu yana, geçen yılın aynı dönemine göre (TL)' },
   revGrowthUsd: { label: 'Satış büyümesi ($)', f: fmt.pct, pct: 1, color: 1, title: 'Son 4 çeyreğin satışı / önceki 4 çeyrek, her çeyrek kendi dönem sonu kuruyla dolara çevrilerek (enflasyondan arındırılmış büyümeye yakın)' },
   epsGrowthUsd: { label: 'Kâr büyümesi ($)', f: fmt.pct, pct: 1, color: 1, title: 'Son 4 çeyreğin net kârı / önceki 4 çeyrek, dolar bazında (iki dönemde de kâr varsa)' },

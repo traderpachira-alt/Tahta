@@ -70,7 +70,7 @@ Tarayıcıda çalışır, telefonda ana ekrana eklenince uygulama gibi açılır
   hisse sayfasındaki "← Geri" gelinen sayfaya döner.
 - **Değerleme (`scripts/valuation.py`):** kendi geçmişine göre bant (F/K, PD/DD, FD/FAVÖK; her gün o gün bilinebilecek son
   mali tabloyla — dönem sonundan 60/70/60/75 gün sonra — ve bugünkü pay sayısı × düzeltilmiş fiyatla; son 2–3 yıl), dolar bazlı
-  satış ve kâr büyümesi (son 4 çeyrek / önceki 4, her çeyrek kendi dönem sonu kuruyla), finansal şirketlerde gerekçeli PD/DD
+  satış ve kâr büyümesi (son 4 çeyrek / önceki 4, her çeyrek kendi dönem sonu kuruyla; kur ve enflasyon etkisini büyük ölçüde arındırır), finansal şirketlerde gerekçeli PD/DD
   (grup içinde log PD/DD ~ ÖK kârlılığı doğrusu), değerleme skoru (0–100; sektöre göre, geçmişe göre, nakit akışına göre —
   ters DCF ya da gerekçeli PD/DD — bileşenlerinin ortalaması, en az iki bileşen). Hisse sayfasında "Değerleme özeti", Tarama'da
   Değerleme skoru / dilim / dolar büyümesi sütunları; "Göreli ucuz" (skor ≥ 70) ve "Kârlı büyüme" (dolar bazlı) taramaları.

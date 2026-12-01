@@ -40,7 +40,7 @@ export function valPanelHtml(s, med = {}) {
     </dl>
     <div id="vBands"></div>
     ${info(`<b>Sektörüne göre</b>: F/K, PD/DD ve FD/FAVÖK'ün aynı sektördeki (en az 5 hisse) yeri; en ucuz ≈ 100. <b>Kendi geçmişine göre</b>: aynı oranların, her gün o gün bilinebilecek son mali tabloyla (yayın gecikmesi beklenerek) hesaplanmış son 2–3 yıllık geçmişindeki yeri; geçmişinin en ucuz dilimindeyse ≈ 100. <b>Nakit akışına göre</b>: ters DCF'nin ima ettiği büyüme ≤ −%2 ise 100, ≥ %10 ise 0. Bankalar ve diğer finansal şirketlerde bunun yerine <b>gerekçeli PD/DD</b>: aynı gruptaki şirketlerin PD/DD ile özkaynak kârlılığı ilişkisinden şirketin kârlılığına karşılık gelen PD/DD; oran 0,6 ve altı 100, 1,4 ve üstü 0. Skor, en az iki bileşenin ortalamasıdır.
-      <b>Dolar bazlı büyüme</b>: son dört çeyrek / önceki dört çeyrek, her çeyrek kendi dönem sonu kuruyla dolara çevrilerek; TL büyümesinin büyük kısmı enflasyondur (TMS 29). Enflasyon muhasebesi nedeniyle tüm tutarlar yaklaşıktır; özkaynak ve geçmiş oranlar 2023 geçişinden etkilenebilir.`, 'Nasıl hesaplanır?')}`;
+      <b>Dolar bazlı büyüme</b>: son dört çeyrek / önceki dört çeyrek, her çeyrek kendi dönem sonu kuruyla dolara çevrilerek; TL tutarlar enflasyon muhasebesi (TMS 29) ve fiyat artışlarından etkilendiği için dolar bazlı büyüme kur ve enflasyon etkisini büyük ölçüde arındırır. Enflasyon muhasebesi nedeniyle tüm tutarlar yaklaşıktır; özkaynak ve geçmiş oranlar 2023 geçişinden etkilenebilir.`, 'Nasıl hesaplanır?')}`;
 }
 
 export function renderValBands(j) {
