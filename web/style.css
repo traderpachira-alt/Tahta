@@ -933,3 +933,39 @@ table.lvtable tr.sel td { background: var(--sunk); font-weight: 600; }
   table.cards.c-ov td.c-rob small.sub2 { display: block; margin: 2px 0 0; }
 }
 .grid td.c-rob { white-space: normal; min-width: 150px; max-width: 180px; text-align: right; }
+
+/* ---------- Anasayfa: kişisel uyarılar, teknik olaylar, Nabız çizgisi, yıl karnesi ---------- */
+.hgrid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.hevt > b { font: 600 20px var(--mono); }
+.hevt.pos > b { color: var(--up); } .hevt.neg > b { color: var(--down); }
+.hevt small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.halerts { gap: 0; margin-bottom: 10px; }
+.harow { display: grid; grid-template-columns: minmax(58px, auto) auto 1fr auto; align-items: center; gap: 4px 8px; padding: 8px 0; border-top: 1px solid var(--grid);
+  text-decoration: none; color: inherit; font-size: 14px; min-height: 44px; }
+.harow:hover { background: var(--sunk); }
+.harow .chip { justify-self: start; }
+.haev { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.ev { font-size: 12px; padding: 1px 7px; border-radius: 99px; background: var(--sunk); color: var(--ink); white-space: nowrap; }
+.ev.pos { background: var(--up-soft); color: var(--up); } .ev.neg { background: var(--down-soft); color: var(--down); }
+.ev.info { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); }
+.pspark { width: 100%; height: 34px; margin-top: 4px; }
+.pspark line { stroke: var(--grid); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.pspark polyline { fill: none; stroke: var(--ink); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.pspark circle { fill: var(--ink); }
+.pslab { font-size: 10px !important; margin-top: -2px; }
+.hyear { gap: 10px; }
+.hyear .seg { align-self: flex-start; flex-wrap: wrap; }
+.hyear .tablewrap { max-height: none; }
+table.ytable tr.bench td { background: var(--sunk); }
+table.ymon td { font-size: 12px; }
+table.ymon td small.sub2 { font-size: 10px; }
+@media (max-width: 860px) { .hgrid4 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) {
+  .harow { grid-template-columns: auto auto 1fr; }
+  .harow .haev { grid-column: 1 / -1; grid-row: 2; }
+  .harow > b.num { grid-column: 3; grid-row: 1; justify-self: end; }
+}
+@media (max-width: 640px) {
+  .hyear .tablewrap:has(> table.cards) { margin: 0 -4px; }
+  table.ytable.cards tr.bench { background: var(--sunk); }
+}

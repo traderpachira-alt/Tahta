@@ -30,6 +30,7 @@ import isyatirim
 import dcf
 import breadth
 import robust
+import yearcard
 import corpact
 import intraday
 import scores
@@ -777,6 +778,16 @@ def full_test_due(cache: dict | None, code: str, now: dt.datetime | None = None)
     return after_close and not cache.get("afterClose")
 
 
+def _year_card(items, idx, pf, prices):
+    """Bu yılın sinyal karnesi (anasayfa); hata sinyal dosyasını engellemesin."""
+    try:
+        last = idx.index[-1] if idx is not None and len(idx) else max(df.index[-1] for df in prices.values())
+        return yearcard.card(items, idx, pf, pd.Timestamp(last).tz_localize(None) if pd.Timestamp(last).tzinfo else pd.Timestamp(last), prices)
+    except Exception as e:  # noqa: BLE001
+        print(f"  yıl karnesi hesaplanamadı ({e}).", flush=True)
+        return None
+
+
 def write_signals(out: Path, prices: dict[str, pd.DataFrame], stocks: list[dict], idx: pd.DataFrame | None = None, intraday_on: bool = True,
                   div_events: dict | None = None, cache_dir: Path | None = None):
     """Tüm stratejiler (scripts/strategies/), desteklediği periyotlarda (günlük, 4 saatlik): açık sinyaller, hazırlanan
@@ -828,7 +839,7 @@ def write_signals(out: Path, prices: dict[str, pd.DataFrame], stocks: list[dict]
     except Exception as e:  # noqa: BLE001
         print(f"  piyasa kademesi hesaplanamadı ({e}).", flush=True)
         brd_s, lvl_of = None, (lambda d: None)
-    all_hist = []
+    all_hist, year_items, year_pf = [], [], None
     new_tests = {}
     info["fullTest"] = full
     metas, active, recent, cands = [], [], [], []
@@ -855,8 +866,10 @@ def write_signals(out: Path, prices: dict[str, pd.DataFrame], stocks: list[dict]
         m.update(tfs=list(runs), stats={k: R["stats"] for k, R in runs.items()}, accounts={k: R["accounts"] for k, R in runs.items()},
                  robust={k: robust.robustness([x["r"] for x in R["history"]], [x["y"] for x in R["history"]]) for k, R in runs.items()},
                  regime={k: robust.by_level(R["history"], lvl_of) for k, R in runs.items()})
-        for R in runs.values():
+        for tf, R in runs.items():
             all_hist += R["history"]
+            year_items.append({"id": st.ID, "name": st.META["name"], "tf": tf, "risk": getattr(st, "ACCOUNT_RISK", signals.ACCOUNT["risk"]),
+                               "history": R["history"], "active": R["active"]})
         metas.append(m)
         for R in runs.values():
             active += R["active"]; recent += R["recent"]; cands += R["candidates"]
@@ -872,6 +885,7 @@ def write_signals(out: Path, prices: dict[str, pd.DataFrame], stocks: list[dict]
             continue
         metas.append({"id": pid, "kind": "portfolio", **ps.META, "groupName": signals.GROUPS.get(ps.META["group"], ps.META["group"]),
                       "tfs": list(ps.TIMEFRAMES), "pf": pr})
+        year_pf = year_pf or {"id": pid, "name": ps.META["name"], **pr}
         for h in pr["holdings"]:
             if h["t"] in by:
                 by[h["t"]]["rot"] = {"k": pid, "n": ps.META["name"], "rank": h["rank"], "since": h["since"]}
@@ -907,6 +921,7 @@ def write_signals(out: Path, prices: dict[str, pd.DataFrame], stocks: list[dict]
         "params": {"hold": signals.HOLD_MAX, "cost": signals.COST, "minTurnover": signals.MIN_TURNOVER},
         "active": active, "recent": recent, "candidates": cands,
         "testMade": info.get("testMade"),
+        "year": _year_card(year_items, idx, year_pf, prices),
         "regime": {"now": robust.regime_now(brd_s), "levels": robust.levels_meta(), "stats": robust.by_level(all_hist, lvl_of)},
     }
     (out / "data" / "signals.json").write_text(json.dumps(clean(payload), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

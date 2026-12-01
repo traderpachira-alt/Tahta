@@ -159,14 +159,17 @@ export const PRESETS = [
   { id: 'overbought', label: 'Aşırı alım',     test: s => s.rsi > 70,  hint: 'RSI > 70', sort: ['rsi', -1] },
   { id: 'uptrend',  label: 'Güçlü trend',      test: s => s.trend === 'up', hint: 'Fiyat > SMA50 > SMA200', sort: ['rs3m', -1] },
   { id: 'golden',   label: 'Golden cross',     test: s => s.cross === 'golden', hint: 'Son 10 günde SMA50, SMA200\'ü yukarı kesti' },
+  { id: 'death',    label: 'Death cross',      test: s => s.cross === 'death', hint: 'Son 10 günde SMA50, SMA200\'ü aşağı kesti' },
   { id: 'macdUp',   label: 'MACD al',          test: s => s.macdCross === 'up', hint: 'Son 3 günde MACD sinyal çizgisini yukarı kesti' },
   { id: 'stUp',     label: 'Supertrend al',    test: s => s.stFlip === 'up', hint: 'Son 3 günde Supertrend (10, 3) yukarı döndü', sort: ['turnover', -1] },
+  { id: 'stDown',   label: 'Supertrend sat',   test: s => s.stFlip === 'down', hint: 'Son 3 günde Supertrend (10, 3) aşağı döndü', sort: ['turnover', -1] },
   { id: 'fisherUp', label: 'Fisher al',        test: s => s.fisherCross === 'up' && s.fisher < 0, hint: 'Son 2 günde Fisher, tetik çizgisini sıfırın altında yukarı kesti', sort: ['fisher', 1] },
   { id: 'nearSup',  label: 'Güçlü desteğe yakın', test: s => s.supDist <= 0.03 && s.supS >= SR_STRONG, hint: 'En yakın destek bölgesi %3 içinde ve güçlü (skor ≥ 10)', sort: ['supDist', 1] },
   { id: 'nearRes',  label: 'Güçlü dirence yakın', test: s => s.resDist <= 0.02 && s.resS >= SR_STRONG, hint: 'En yakın direnç bölgesi %2 içinde ve güçlü (skor ≥ 10): kırılım takibi', sort: ['resDist', 1] },
   { id: 'stochLow', label: 'Stoch RSI dipte',  test: s => ok(s.stochK) && s.stochK < 20, hint: 'Stokastik RSI %K < 20', sort: ['stochK', 1] },
   { id: 'cloudUp',  label: 'Bulut üstünde',    test: s => s.ichi === 'above' && s.tkCross !== 'down', hint: 'Fiyat Ichimoku bulutunun üstünde', sort: ['rs3m', -1] },
   { id: 'high52',   label: '52H zirvesinde',   test: s => s.distHi52 > -0.03, hint: '52 haftalık zirveye %3\'ten yakın', sort: ['distHi52', -1] },
+  { id: 'low52',    label: '52H dibinde',      test: s => ok(s.distLo52) && s.distLo52 < 0.03, hint: '52 haftalık dibe %3\'ten yakın', sort: ['distLo52', 1] },
   { id: 'volspike', label: 'Hacim patlaması',  test: s => s.volRatio >= 2, hint: 'Hacim, 20 günlük ortalamanın 2 katı', sort: ['volRatio', -1] },
   { id: 'tedbir',   label: '⚠ Tedbirli',       test: s => !!s.tedbir?.length, hint: 'Borsa İstanbul tedbiri uygulanan hisseler' },
   { id: 'divSoon',  label: 'Yaklaşan temettü', test: s => !!s.divUpcoming?.length, hint: 'Açıklanmış, henüz ödenmemiş temettüsü olanlar (tarihli olanlar önce)', sort: ['_nextDiv', 1] },
@@ -183,7 +186,7 @@ export const PRESETS = [
 /* Hazır tarama grupları (tarama ekranında başlık altında toplanır) */
 export const PRESET_GROUPS = { teknik: 'Teknik', temettu: 'Temettü', temel: 'Temel' };
 const GROUP_OF = {
-  teknik: ['oversold', 'overbought', 'uptrend', 'golden', 'macdUp', 'stUp', 'fisherUp', 'nearSup', 'nearRes', 'stochLow', 'cloudUp', 'high52', 'volspike', 'tedbir'],
+  teknik: ['oversold', 'overbought', 'uptrend', 'golden', 'death', 'macdUp', 'stUp', 'stDown', 'fisherUp', 'nearSup', 'nearRes', 'stochLow', 'cloudUp', 'high52', 'low52', 'volspike', 'tedbir'],
   temettu: ['divSoon', 'divHigh', 'divSafe', 'yieldTop', 'divReg'],
   temel: ['dcfModest', 'fStrong', 'value', 'quality'],
 };

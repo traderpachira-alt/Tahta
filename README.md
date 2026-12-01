@@ -61,7 +61,12 @@ Tarayıcıda çalışır, telefonda ana ekrana eklenince uygulama gibi açılır
 - **Anasayfa (`#/`, `web/js/home.js`):** son kapanışın özeti; yalnızca mevcut veriden türetilir. BIST 100 ve son 3 ay çizgisi,
   Piyasa Nabzı (dokununca genişlik ayrıntısı), yükselen / düşen / tavan / taban sayısı, döviz-altın-bitcoin; portföy ve izleme
   listesi özeti; açık sinyaller, son kapanışta oluşan sinyaller, son 60 günün sonucu; 20 mn ₺ üstü hacimli hisselerde günün en
-  çok yükselen / düşen / hacmi artan hisseleri ve sektör medyanları; 14 gün içindeki temettüler. Tarama `#/tarama`'ya taşındı;
+  çok yükselen / düşen / hacmi artan hisseleri ve sektör medyanları; 14 gün içindeki temettüler.
+  Ayrıca: portföy ve izleme listesindeki hisselerde yeni gelişmeler (yalnızca yeni olaylar); teknik olay sayaçları (Tarama'daki
+  hazır taramalarla aynı tanımlar: high52, low52, golden, death, stUp, stDown, volspike, oversold); Piyasa Nabzı'nın son 3 ayı;
+  yılın sinyal karnesi (`scripts/yearcard.py`, signals.json `year`): her strateji ayrı hesap, 1 Ocak'ta 100.000 ₺, nakitle
+  sınırlı / sınırsız, aylık kasa (ay sonunda açık pozisyonlar o ayın son kapanışıyla) ve aylık toplam R, BIST 100 ve göreli güç
+  rotasyonu ile. Tarama `#/tarama`'ya taşındı;
   hisse sayfasındaki "← Geri" gelinen sayfaya döner.
 - **Sağlamlık ve piyasa kademesi (`scripts/robust.py`):** her strateji için (BIST TÜM, varsayılan çıkış, sonuçlanan işlemler)
   ortalama, medyan, en iyi ve en kötü %5 hariç ortalama, en iyi 3 hariç toplam, en iyi %5'in kârdaki payı, yıllara göre ≥ 10R işlem,

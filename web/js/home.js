@@ -2,6 +2,7 @@ import { DATA, loadHist } from './data.js';
 import { destroyCharts } from './detail.js';
 import { view } from './dom.js';
 import { ASSETS, pfRows } from './pfcore.js';
+import { PRESETS } from './fields.js';
 import { breadthHtml, introHtml, pulseTone } from './screener.js';
 import { loadSignals } from './signals.js';
 import { state, ui } from './store.js';
@@ -39,6 +40,7 @@ function marketHtml() {
       ${P ? `<button type="button" class="hcard hpulse ${pulseTone(P.score)}" id="brdBtn" aria-expanded="${!!ui.brdOpen}">
         <span class="hlbl">Piyasa Nabzı</span><b class="num">${P.score}<small>/100</small> · ${esc(P.band)}</b>
         <span class="pulsebar sm"><i style="left:${P.score}%"></i></span>
+        ${pulseSpark(B)}
         <small class="muted">1 hafta önce ${P.w1} · 1 ay önce ${P.m1} · ayrıntı ▾</small></button>` : ''}
       <div class="hcard hbreadth"><span class="hlbl">Bugün · ${all.length} hisse</span>
         <div class="hbar" role="img" aria-label="${upN} yükselen, ${dnN} düşen"><i class="u" style="flex:${upN}"></i><i class="f" style="flex:${flat}"></i><i class="d" style="flex:${dnN}"></i></div>
@@ -51,6 +53,124 @@ function marketHtml() {
     ${fx.length ? `<div class="hfx">${fx.map(([k, l, u]) => { const a = DATA.assets[k], v = u === '$' ? a.usd : a.last;
       return `<span><small>${l}</small><b class="num">${u === '$' ? '$' + F0.format(v) : fmt.price(v)}</b> <span class="num ${cls(a.chg1d)}">${fmt.pct(a.chg1d)}</span></span>`; }).join('')}</div>` : ''}
   </section>`;
+}
+
+/* Piyasa Nabzı: son 3 ayın puanı (haftalık noktalar; kılavuz çizgiler 20 · 40 · 60 · 80) */
+function pulseSpark(B) {
+  const pts = (B.hist || []).map(r => r[3]).filter(ok).slice(-14);
+  if (pts.length < 3) return '';
+  const W = 160, H = 34, x = i => (i / (pts.length - 1) * W).toFixed(1), y = v => (H - v / 100 * H).toFixed(1);
+  return `<svg class="pspark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Piyasa Nabzı, son 3 ay">
+    ${[20, 40, 60, 80].map(v => `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}"/>`).join('')}
+    <polyline points="${pts.map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/><circle cx="${x(pts.length - 1)}" cy="${y(pts.at(-1))}" r="2.2"/></svg>
+    <small class="muted pslab">son 3 ay</small>`;
+}
+
+/* Portföy ve izleme listesindeki hisselerde bugünkü gelişmeler (yeni / kapanan sinyal, dönüşler, kesişimler, 52 hafta, sert
+   hareket, yeni tedbir, yaklaşan hak kullanımı). Kalıcı durumlar (ör. "trend aşağı") her gün tekrar etmesin diye yalnızca yeni olaylar. */
+const daysBetween = (a, b) => (new Date(b) - new Date(a)) / 864e5;
+function stockEvents(s, S, qty) {
+  const ev = [], add = (tone, text, title = '') => ev.push({ tone, text, title });
+  const last = DATA.lastDate;
+  for (const g of s.sig || []) if (g.d.startsWith(last)) add('pos', `Yeni sinyal: ${esc(g.n || g.k)}${g.tf === '4H' ? ' (4 saat)' : ''}`);
+  for (const a of S?.recent || []) if (a.t === s.t && (a.xd || '').startsWith(last)) {
+    const nm = S.strategies.find(u => u.id === a.k)?.name || a.k;
+    add(a.r > 0 ? 'pos' : 'neg', `${esc(nm)} sinyali kapandı ${a.r > 0 ? '+' : ''}${F1.format(a.r)}R`);
+  }
+  if (ok(s.chg1d) && Math.abs(s.chg1d) >= 0.095) add(s.chg1d > 0 ? 'pos' : 'neg', s.chg1d > 0 ? 'Tavan' : 'Taban');
+  else if (ok(s.chg1d) && Math.abs(s.chg1d) >= 0.05) add(s.chg1d > 0 ? 'pos' : 'neg', `Sert ${s.chg1d > 0 ? 'yükseliş' : 'düşüş'} ${fmt.pct(s.chg1d)}`);
+  if (s.stFlip === 'up') add('pos', 'Supertrend al\'a döndü', 'Son 3 günde');
+  if (s.stFlip === 'down') add('neg', 'Supertrend sat\'a döndü', 'Son 3 günde');
+  if (s.macdCross === 'up') add('pos', 'MACD al kesişimi', 'Son 3 günde');
+  if (s.macdCross === 'down') add('neg', 'MACD sat kesişimi', 'Son 3 günde');
+  if (s.cross === 'golden') add('pos', 'Altın kesişim', 'Son 10 günde SMA50, SMA200\'ü yukarı kesti');
+  if (s.cross === 'death') add('neg', 'Ölüm kesişimi', 'Son 10 günde SMA50, SMA200\'ü aşağı kesti');
+  if (ok(s.distHi52) && s.distHi52 >= -0.005) add('pos', '52 haftalık zirvede');
+  if (ok(s.distLo52) && s.distLo52 <= 0.005) add('neg', '52 haftalık dipte');
+  for (const m of s.tedbir || []) if (m.from && daysBetween(m.from, last) <= 7) add('neg', `Yeni tedbir: ${esc(m.type)}`, `${fmt.date(m.from)} itibarıyla`);
+  if (s.nextDivDate && s.nextDivDate >= last && daysBetween(last, s.nextDivDate) <= 7) {
+    const amt = ok(s.nextDivNet) ? (qty ? ` · ≈ ${fmt.big(s.nextDivNet * qty)} ₺ net` : ` · ${fmt.price(s.nextDivNet)} ₺ net/hisse`) : '';
+    add('info', `Hak kullanımı ${fmt.date(s.nextDivDate).slice(0, 5)}${amt}`);
+  }
+  return ev;
+}
+function alertsHtml(S) {
+  const pf = state.portfolio.length ? pfRows().filter(r => r.open && r.s) : [];
+  const qty = new Map(pf.map(r => [r.s.t, r.c.qty]));
+  const mine = new Map();
+  for (const r of pf) mine.set(r.s.t, 'pf');
+  for (const t of state.watch) if (!mine.has(t)) mine.set(t, 'watch');
+  if (!mine.size) return '';
+  const rows = [];
+  for (const [t, role] of mine) {
+    const s = DATA.stocks.find(x => x.t === t);
+    if (!s) continue;
+    const ev = stockEvents(s, S, qty.get(t));
+    if (ev.length) rows.push({ s, role, ev, neg: ev.filter(e => e.tone === 'neg').length });
+  }
+  rows.sort((a, b) => (a.role === 'pf' ? 0 : 1) - (b.role === 'pf' ? 0 : 1) || b.neg - a.neg || b.ev.length - a.ev.length);
+  const shown = rows.slice(0, 8);
+  return `<div class="hcard halerts"><div class="hhead"><span class="hlbl">Bugün sizin hisselerinizde</span><small class="muted">${mine.size} hisse izleniyor</small></div>
+    ${shown.length ? shown.map(({ s, role, ev }) => `<a class="harow" href="#/h/${s.t}"><b>${s.t}</b><span class="chip${role === 'pf' ? ' up' : ''}">${role === 'pf' ? 'portföy' : 'izleme'}</span>
+      <span class="haev">${ev.map(e => `<span class="ev ${e.tone}"${e.title ? ` title="${esc(e.title)}"` : ''}>${e.text}</span>`).join('')}</span>
+      <b class="num ${cls(s.chg1d)}">${fmt.pct(s.chg1d)}</b></a>`).join('')
+      : '<small class="muted">Portföyünüzdeki ve izleme listenizdeki hisselerde bugün dikkat çeken yeni bir gelişme yok.</small>'}
+    ${rows.length > shown.length ? `<small class="muted">+${rows.length - shown.length} hisse daha</small>` : ''}</div>`;
+}
+
+/* Teknik olaylar: Tarama'daki hazır taramalarla aynı tanımlar; dokununca o tarama açılır */
+const EVENTS = [
+  ['high52', '52H zirvesine yakın', 'pos'], ['low52', '52H dibine yakın', 'neg'], ['golden', 'Altın kesişim · 10 gün', 'pos'], ['death', 'Ölüm kesişimi · 10 gün', 'neg'],
+  ['stUp', 'Supertrend al · 3 gün', 'pos'], ['stDown', 'Supertrend sat · 3 gün', 'neg'], ['volspike', 'Hacim patlaması · ≥ 2×', ''], ['oversold', 'Aşırı satım · RSI < 30', ''],
+];
+function eventsHtml() {
+  const tiles = EVENTS.map(([id, label, tone]) => {
+    const p = PRESETS.find(x => x.id === id);
+    if (!p) return '';
+    const hit = DATA.stocks.filter(p.test).sort((a, b) => (b.turnover || 0) - (a.turnover || 0));
+    return `<a class="hcard hevt ${tone}" href="#/tarama" data-gopreset="${id}" title="${esc(p.hint || '')}"><span class="hlbl">${label}</span>
+      <b class="num">${hit.length}</b><small class="muted">${hit.slice(0, 3).map(s => s.t).join(' · ') || '—'}</small></a>`;
+  }).join('');
+  return `<section class="hsec"><h2 class="hh">Teknik olaylar <small class="muted">dokununca Tarama o listeyle açılır</small></h2><div class="hgrid4">${tiles}</div></section>`;
+}
+
+/* Bu yılın sinyal karnesi: her strateji ayrı hesap, 1 Ocak'ta 100.000 ₺; aylara göre kırılım */
+const MON = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+let yearView = 'yil';
+const tlK = x => ok(x) ? fmt.price(x).replace(/,00$/, '') + ' ₺' : '—';
+const rF = x => !ok(x) ? '—' : (x > 0 ? '+' : '') + F1.format(x) + 'R';
+const pctC = x => ok(x) ? `<td class="${cls(x)}">${fmt.pct(x)}</td>` : '<td class="muted">—</td>';
+function yearHtml(Y) {
+  if (!Y?.rows?.length) return '';
+  const rows = [...Y.rows].sort((a, b) => b.lim.final - a.lim.final);
+  const nm = r => `${esc(r.name)}${r.tf === '4H' ? ' <span class="muted">· 4 saat</span>' : ''}`;
+  const yil = `<table class="grid sigtable ytable cards c-ov"><thead><tr><th class="tk">Strateji</th><th title="Yılbaşından bu yana oluşan sinyaller (açık olanlar parantezde)">İşlem</th>
+      <th title="Sonuçlanan işlemlerde kârla kapananlar">Kârlı</th><th title="Sonuçlanan işlemlerin ortalaması">İşlem başına</th>
+      <th title="Pozisyon boştaki nakdi aşarsa sinyal kaçar">${fmt.big(Y.capital)} ₺ → bugün<small class="sub2">nakitle sınırlı</small></th>
+      <th title="Bütün sinyallere girilir (kaldıraç gerekebilir)">Sınırsız</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td class="tk">${nm(r)}</td><td data-l="İşlem (açık)">${r.n}${r.open ? ` <small class="muted">(${r.open})</small>` : ''}</td>
+      <td data-l="Kârlı">${r.closed ? `${r.win} <small class="muted">%${Math.round(r.win / r.closed * 100)}</small>` : '—'}</td><td class="${cls(r.avgR)}" data-l="İşlem başına">${rF(r.avgR)}</td>
+      <td class="c-ac" data-l="Bugün · nakitle sınırlı"><b class="${cls(r.lim.final - Y.capital)}">${tlK(r.lim.final)}</b><small class="sub2">${r.lim.missed ? `${r.lim.missed} sinyal kaçtı · ` : ''}düşüş −%${Math.round(r.lim.mdd * 100)}</small></td>
+      <td class="c-ac ${cls(r.unl.final - Y.capital)}" data-l="Bugün · sınırsız">${tlK(r.unl.final)}</td></tr>`).join('')}
+    ${Y.pf ? `<tr><td class="tk">${esc(Y.pf.name)} <span class="muted">· aylık, 10 hisse</span></td><td colspan="3" class="c-tf"></td><td class="c-ac" data-l="Bugün"><b class="${cls(Y.pf.final - Y.capital)}">${tlK(Y.pf.final)}</b></td><td class="c-tf muted">aynı</td></tr>` : ''}
+    ${Y.bench ? `<tr class="bench"><td class="tk"><i>${esc(Y.bench.name)}</i></td><td colspan="3" class="c-tf"></td><td class="c-ac" data-l="Bugün"><i class="${cls(Y.bench.final - Y.capital)}">${tlK(Y.bench.final)}</i></td><td class="c-tf"></td></tr>` : ''}
+    </tbody></table>`;
+  const mh = `<thead><tr><th class="tk">Strateji</th>${Y.months.map(m => `<th>${MON[+m.slice(5) - 1]}</th>`).join('')}</tr></thead>`;
+  const kasa = `<table class="grid sigtable ytable ymon">${mh}<tbody>
+    ${rows.map(r => `<tr><td class="tk">${nm(r)}</td>${r.lim.mon.map(pctC).join('')}</tr>`).join('')}
+    ${Y.pf ? `<tr><td class="tk">${esc(Y.pf.name)}</td>${Y.pf.mon.map(pctC).join('')}</tr>` : ''}
+    ${Y.bench ? `<tr class="bench"><td class="tk"><i>${esc(Y.bench.name)}</i></td>${Y.bench.mon.map(pctC).join('')}</tr>` : ''}</tbody></table>`;
+  const rr = `<table class="grid sigtable ytable ymon">${mh}<tbody>
+    ${rows.map(r => `<tr><td class="tk">${nm(r)}</td>${r.mon.map(m => m.n ? `<td class="${cls(m.sumR)}" title="${m.n} sinyal">${rF(m.sumR)}<small class="sub2">${m.n} işlem</small></td>` : '<td class="muted">—</td>').join('')}</tr>`).join('')}
+    </tbody></table>`;
+  const views = { yil: ['Yıl toplamı', yil], kasa: ['Aylık kasa', kasa], r: ['Aylık sinyal sonucu', rr] };
+  return `<section class="hsec" id="hYear"><h2 class="hh">${Y.year} sinyal karnesi <a href="#/sinyal">Sinyaller →</a></h2>
+    <div class="hcard hyear">
+      <div class="seg" role="group" aria-label="Görünüm">${Object.entries(views).map(([k, [l]]) => `<button type="button" data-yview="${k}" aria-pressed="${yearView === k}">${l}</button>`).join('')}</div>
+      ${Object.entries(views).map(([k, [, h]]) => `<div class="tablewrap flat" data-ypane="${k}"${yearView === k ? '' : ' hidden'}>${h}</div>`).join('')}
+      <small class="muted">Her strateji ayrı hesap: 1 Ocak'ta ${fmt.big(Y.capital)} ₺, varsayılan çıkış, BIST TÜM, her işlemde güncel bakiyenin strateji risk oranı (%0,5–1), gidiş-dönüş %0,2 maliyet; açık pozisyonlar son kapanışla.
+        Aylık kasa: ay sonu bakiyesinin bir önceki aya göre değişimi (ay sonunda açık pozisyonlar maliyetle; son ay bugünkü değerle). Aylık sinyal sonucu: o ay açılan sinyallerin toplam R'si (açıklar güncel R ile). Geriye dönük test; geçmiş sonuç geleceği garanti etmez.</small>
+    </div></section>`;
 }
 
 /* Kişisel: portföy ve izleme listesi (boşsa kısa yönlendirme) */
@@ -70,7 +190,7 @@ function personalHtml() {
       ${(w.length > 6 ? [...w.slice(0, 3), ...w.slice(-3)] : w).map(s => link(s.t, `<b>${s.t}</b>${s.sig?.length ? ' <span class="chip up" title="Açık sinyal">sinyal</span>' : ''}<span class="num">${fmt.price(s.last)}</span>${pctB(s.chg1d)}`)).join('')}
       ${w.length > 6 ? `<small class="muted">En güçlü ve en zayıf üçer hisse</small>` : ''}</div>`
     : `<div class="hcard hcta"><span class="hlbl">İzleme listem</span><b>Henüz hisse yok</b><small class="muted">Tablodaki ya da hisse sayfasındaki ★ ile ekleyin</small></div>`;
-  return `<section class="hsec"><h2 class="hh">Sizin için</h2><div class="hgrid2">${pf}${watch}</div></section>`;
+  return `<section class="hsec"><h2 class="hh">Sizin için</h2><div id="hAlerts">${alertsHtml(null)}</div><div class="hgrid2">${pf}${watch}</div></section>`;
 }
 
 /* Sinyaller: bugün oluşanlar, açık / hazırlanan sayıları, son 60 günün özeti (signals.json gelince doldurulur) */
@@ -120,7 +240,7 @@ function calendarHtml() {
   if (!div.length) return '';
   return `<section class="hsec"><h2 class="hh">Yaklaşan temettüler <a href="#/tarama" data-gopreset="divSoon">Tümü →</a></h2>
     <div class="hcard hlist">${div.slice(0, 8).map(s => { const net = s.divUpcoming?.[0]?.net;
-      return link(s.t, `<b>${s.t}</b><span class="hsub">${fmt.date(s.nextDivDate)}${s.t && state.portfolio.some(p => p.sym === s.t) ? ' · <span class="chip up">portföyde</span>' : ''}</span><span class="num">${ok(net) ? fmt.price(net) + ' ₺ net' : ''}</span><b class="num up">${ok(net) && s.last ? '%' + F1.format(net / s.last * 100) : ''}</b>`); }).join('')}
+      return link(s.t, `<b>${s.t}${state.portfolio.some(p => p.sym === s.t) ? ' <span class="chip up">portföyde</span>' : ''}</b><span class="hsub">${fmt.date(s.nextDivDate)}</span><span class="num">${ok(net) ? fmt.price(net) + ' ₺ net' : ''}</span><b class="num up">${ok(net) && s.last ? '%' + F1.format(net / s.last * 100) : ''}</b>`); }).join('')}
       ${div.length > 8 ? `<small class="muted">+${div.length - 8} hisse daha</small>` : ''}</div></section>`;
 }
 
@@ -146,6 +266,8 @@ export function renderHome() {
   ${marketHtml()}
   ${personalHtml()}
   ${signalsHtml()}
+  <div id="hYearBox"></div>
+  ${eventsHtml()}
   ${moversHtml()}
   ${calendarHtml()}`;
   view.querySelector('#brdBtn')?.addEventListener('click', e => {
@@ -161,6 +283,17 @@ export function renderHome() {
       g.hidden = false;
     }
     if (c && S.candidates) c.textContent = `${S.candidates.length} hazırlanan kurulum`;
+    const al = view.querySelector('#hAlerts');
+    if (al) al.innerHTML = alertsHtml(S);
+    const yb = view.querySelector('#hYearBox');
+    if (yb && S.year) {
+      yb.innerHTML = yearHtml(S.year);
+      yb.querySelectorAll('[data-yview]').forEach(b => b.addEventListener('click', () => {
+        yearView = b.dataset.yview;
+        yb.querySelectorAll('[data-yview]').forEach(x => x.setAttribute('aria-pressed', x === b));
+        yb.querySelectorAll('[data-ypane]').forEach(x => { x.hidden = x.dataset.ypane !== yearView; });
+      }));
+    }
     if (r && S.recent?.length) { const w = S.recent.filter(a => a.r > 0).length; r.textContent = `Son 60 gün: ${S.recent.length} sonuçlandı, %${Math.round(w / S.recent.length * 100)} kârlı`; }
   }).catch(() => {});
 }
