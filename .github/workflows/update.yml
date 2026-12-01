@@ -28,6 +28,23 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Arayüz ve veri ayrı: yalnızca arayüz / test / belge değiştiyse (web/, tests/, *.md) veri yeniden indirilmez,
+      # son yayınlanan veriyle yayınlanır. Veri kodu (scripts/) ya da iş akışı değiştiyse veri her zaman yeniden üretilir.
+      - name: Değişiklik türü
+        id: kind
+        run: |
+          ui_only=false
+          before="${{ github.event.before }}"
+          if [ "${{ github.event_name }}" = "push" ] && [ -n "$before" ] && ! echo "$before" | grep -qE '^0+$'; then
+            files=$(git diff --name-only "$before" "${{ github.sha }}" 2>/dev/null || echo "__fark_alinamadi__")
+            echo "$files"
+            if [ -n "$files" ] && ! echo "$files" | grep -qvE '^(web/|tests/|[^/]*\.md$)'; then ui_only=true; fi
+          fi
+          echo "Yalnızca arayüz: $ui_only"
+          echo "ui_only=$ui_only" >> "$GITHUB_OUTPUT"
 
       # Portföy hesap testleri: biri bile başarısız olursa yayın yapılmaz.
       - uses: actions/setup-node@v4
@@ -55,16 +72,55 @@ jobs:
           key: fundamentals-${{ github.run_id }}
           restore-keys: fundamentals-
 
+      # Veri indirme başarısız olursa (ör. Yahoo hisselerin son gününü henüz vermedi; bkz. fetch_data.StaleData) iş durmaz:
+      # aşağıda son sağlam veri geri yüklenir ve arayüz onunla yayınlanır. Veri hiçbir zaman geriye gitmez.
       - name: Veriyi çek
+        id: fetch
+        if: steps.kind.outputs.ui_only != 'true'
+        continue-on-error: true
         run: python scripts/fetch_data.py --out site
 
       # Önbellek veri çekiminden hemen sonra kaydedilir: sonraki adımlar (yayın) başarısız olsa da çekilen veriler kaybolmaz.
       - name: Önbelleği kaydet
-        if: always() && hashFiles('.cache/**') != ''
+        if: always() && steps.fetch.outcome != 'skipped' && hashFiles('.cache/**') != ''
         uses: actions/cache/save@v4
         with:
           path: .cache
           key: fundamentals-${{ github.run_id }}
+
+      # Başarılı her veri güncellemesi saklanır: sonraki çalışmalar gerekirse bununla yayın yapar.
+      - name: Yayınlanan veriyi sakla
+        if: steps.fetch.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: site/data
+          key: sitedata-${{ github.run_id }}
+
+      - name: Yarım kalan veriyi temizle
+        if: steps.fetch.outcome != 'success'
+        run: rm -rf site/data
+
+      - name: Son sağlam veriyi geri yükle
+        if: steps.fetch.outcome != 'success'
+        uses: actions/cache/restore@v4
+        with:
+          path: site/data
+          key: sitedata-yok
+          restore-keys: sitedata-
+
+      - name: Veri durumu
+        if: steps.fetch.outcome != 'success'
+        run: |
+          if [ ! -f site/data/summary.json ]; then
+            echo "::error::Veri indirilemedi ve saklanmış veri yok; yayın yapılmadı."
+            exit 1
+          fi
+          upd=$(python -c "import json; print(json.load(open('site/data/summary.json'))['updated'])")
+          if [ "${{ steps.kind.outputs.ui_only }}" = "true" ]; then
+            echo "::notice::Yalnızca arayüz değişti: son yayınlanan veriyle ($upd) yayınlanıyor."
+          else
+            echo "::warning::Veri güncellenemedi; arayüz son sağlam veriyle ($upd) yayınlanıyor. Bir sonraki güncelleme yeniden dener."
+          fi
 
       - name: Arayüzü ekle
         run: cp -r web/. site/

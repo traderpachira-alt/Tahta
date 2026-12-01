@@ -213,6 +213,12 @@ temettüler eklenir. Düzeltmeler iş akışı kaydında listelenir.
    `https://<kullanıcı-adı>.github.io/<depo-adı>/` adresinde açılır.
 3. Telefonda: siteyi açın → iPhone'da Paylaş → *Ana Ekrana Ekle*; Android'de menü → *Uygulamayı yükle*.
 
+**Yayın ve veri ayrımı** (`.github/workflows/update.yml`): veri dosyaları depoda tutulmaz, her yayında Actions içinde üretilir.
+Başarılı her veri güncellemesinden sonra `site/data` GitHub önbelleğine (`sitedata-<çalışma>`) kaydedilir. Yalnızca `web/`,
+`tests/` ya da belge (`*.md`) değişen gönderimlerde veri indirilmez, son kaydedilen veriyle yayınlanır (arayüz dakikalar içinde
+gelir). Veri indirme başarısız olursa (ör. Yahoo hisselerin son gününü vermedi, `fetch_data.StaleData`) iş durmaz: son sağlam
+veri geri yüklenir, arayüz onunla yayınlanır ve iş akışı kaydında uyarı görünür; veri hiçbir zaman geriye gitmez.
+
 ## Yerelde deneme
 
 ```bash
