@@ -5,7 +5,8 @@
    bugünkü pay sayısı × bölünme/bedelsize göre düzeltilmiş fiyat. Mali tablo geçmişi 12 çeyrek olduğu için son 12 ay toplamı
    gerektiren oranlarda (F/K, FD/FAVÖK) geçmiş yaklaşık 2 yıl, PD/DD'de yaklaşık 3 yıldır.
 2. Dolar bazlı büyüme: son dört çeyreğin satışı ve net kârı, her çeyrek kendi dönem sonu kuruyla dolara çevrilerek, bir önceki
-   dört çeyrekle karşılaştırılır. TL büyümesinin büyük kısmı enflasyon olduğundan (TMS 29) gerçek büyümeye daha yakındır.
+   dört çeyrekle karşılaştırılır. TL tutarlar enflasyon muhasebesi (TMS 29) ve fiyat artışlarından etkilendiği için kur ve
+   enflasyon etkisini büyük ölçüde arındırır.
 3. Gerekçeli PD/DD (banka, sigorta ve diğer finansal şirketler): aynı grubun şirketlerinde log(PD/DD) ile özkaynak kârlılığı
    arasındaki ilişkiden (aykırı değerlere dayanıklı Theil–Sen doğrusu; PD/DD 0,05–20 dışı ve imtiyazlı pay sınıfları gibi
    aykırılar doğruya katılmaz) şirketin kârlılığına karşılık gelen PD/DD. Gerçek PD/DD / gerekçeli PD/DD < 1: kârlılığına

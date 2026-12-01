@@ -14,7 +14,7 @@ on:
       - ".github/workflows/update.yml"
 
 permissions:
-  contents: read
+  contents: write   # yalnızca kalıcı veri arşivi için: "veri" dalına yazar (uygulama koduna dokunmaz)
   pages: write
   id-token: write
 
@@ -121,6 +121,32 @@ jobs:
           else
             echo "::warning::Veri güncellenemedi; arayüz son sağlam veriyle ($upd) yayınlanıyor. Bir sonraki güncelleme yeniden dener."
           fi
+
+      # Kalıcı arşiv ("veri" dalı): canlı sinyal sicili, mali tablo yedeği, günlük özet ve sinyal görüntüleri.
+      # Yalnızca veri başarıyla güncellendiğinde; arşiv hatası yayını durdurmaz.
+      - name: Arşive yaz
+        if: steps.fetch.outcome == 'success'
+        continue-on-error: true
+        run: |
+          git config user.name "tahta-arsiv"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin veri >/dev/null 2>&1; then
+            git fetch -q --depth=1 origin veri
+            git worktree add -q -B veri arsiv FETCH_HEAD
+          else
+            git worktree add -q --detach arsiv
+            (cd arsiv && git checkout -q --orphan veri && git rm -rfq . && git clean -fdq)
+          fi
+          python scripts/archive.py --site site --cache .cache --out arsiv
+          cd arsiv
+          git add -A
+          if git diff --cached --quiet; then echo "Arşivde değişiklik yok."; exit 0; fi
+          git commit -qm "Arşiv $(TZ=Europe/Istanbul date +%Y-%m-%d\ %H:%M)"
+          for i in 1 2 3; do
+            git push -q origin veri && exit 0
+            sleep 5; git fetch -q --depth=1 origin veri && git rebase -q FETCH_HEAD || true
+          done
+          echo "::warning::Arşiv gönderilemedi; bir sonraki güncelleme yeniden dener."
 
       - name: Arayüzü ekle
         run: cp -r web/. site/

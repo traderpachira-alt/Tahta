@@ -225,6 +225,13 @@ Başarılı her veri güncellemesinden sonra `site/data` GitHub önbelleğine (`
 gelir). Veri indirme başarısız olursa (ör. Yahoo hisselerin son gününü vermedi, `fetch_data.StaleData`) iş durmaz: son sağlam
 veri geri yüklenir, arayüz onunla yayınlanır ve iş akışı kaydında uyarı görünür; veri hiçbir zaman geriye gitmez.
 
+**Kalıcı veri arşivi** (`scripts/archive.py`, depoda ayrı `veri` dalı): veri başarıyla güncellendiğinde iş akışı arşive yazar
+(arşiv hatası yayını durdurmaz; bunun için iş akışında `contents: write` izni var).
+- `sinyal/kayit.json`: canlı sinyal sicili — her sinyal ilk yayımlandığı hâliyle bir kez, sonuçlanınca çıkışıyla; sonradan değişmez.
+- `mali/donemler.json.gz`: İş Yatırım çeyreklik kalemleri; kaynak son 12 çeyreği verse de eski dönemler arşivde birikir.
+- `ozet/YYYY/YYYY-MM-DD.json.gz` ve `sinyal/gunluk/YYYY/YYYY-MM-DD.json.gz`: günün kapanışından sonra (18:10 TSİ) hisse özeti,
+  değerleme ve piyasa göstergeleri; açık sinyaller ve hazırlanan kurulumlar.
+
 ## Yerelde deneme
 
 ```bash
