@@ -31,6 +31,7 @@ import dcf
 import breadth
 import robust
 import yearcard
+import valuation
 import corpact
 import intraday
 import scores
@@ -734,11 +735,21 @@ def quality_scores(t: str, df: pd.DataFrame, m: dict, f: dict, fin: dict | None,
     out["dsScore"] = ds["dsScore"]
     out.update(scores.yield_band(df, mkt_yield))
     st = scores.statements(fin)
+    # Değerleme bandı (kendi geçmişine göre) ve dolar bazlı büyüme
+    shares = f["mcap"] / m["last"] if f.get("mcap") and m.get("last") else None
+    val = {}
+    try:
+        val = valuation.bands(valuation.ratio_history(df["Close"], fin, shares))
+        out.update(valuation.usd_growth(fin, mk.get("fx") if mk else None))
+    except Exception as e:  # noqa: BLE001 — değerleme hatası hisseyi düşürmesin
+        print(f"  {t}: değerleme bandı hesaplanamadı ({e}).", flush=True)
+    for k in valuation.KEYS:
+        out[k + "P"] = val[k]["p"] if k in val else None
     # DCF (dolar bazında) ve ters DCF; hisse sayfasındaki hesaplayıcı girdileri kullanır
     dc = dcf.inputs(t, {**f, **m}, fin, mk) if fin else {"ok": False, "why": "Mali tablo verisi yok."}
     out.update(dcf.summary_fields(dc))
-    if st or ds["dsParts"] or fq["fItems"]:
-        payload = {"st": st, "f": fq, "ds": ds["dsParts"], "payout": payout, "dcf": dc}
+    if st or ds["dsParts"] or fq["fItems"] or val:
+        payload = {"st": st, "f": fq, "ds": ds["dsParts"], "payout": payout, "dcf": dc, "val": val}
         (fin_dir / f"{t}.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return out
 
@@ -1267,6 +1278,12 @@ def main():
           f"{div_fix['added']} eksik kayıt eklendi.", flush=True)
     for n in div_notes[:40]:
         print("  " + n, flush=True)
+    # Değerleme: finansal şirketlerde gerekçeli PD/DD ve değerleme skoru (sektör içi karşılaştırma gerektirdiği için en sonda)
+    try:
+        valuation.justified_pb(stocks)
+        valuation.val_scores(stocks)
+    except Exception as e:  # noqa: BLE001
+        print(f"  Değerleme skoru hesaplanamadı ({e}).", flush=True)
     index_summary = None
     if idx is not None:
         write_hist(hist_dir / f"{INDEX}.json", idx)

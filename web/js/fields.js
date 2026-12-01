@@ -36,8 +36,15 @@ export const FIELDS = {
   roe:       { label: 'ÖK kârlılığı',     f: fmt.pctPlain, pct: 1, color: 1, title: 'Özkaynak kârlılığı (ROE)' },
   de:        { label: 'Borç/ÖK',          f: fmt.x },
   freeFloat: { label: 'Halka açıklık',    f: fmt.pctPlain, pct: 1 },
-  revGrowth: { label: 'Satış büyümesi',   f: fmt.pct, pct: 1, color: 1, title: 'Yılbaşından bu yana, geçen yılın aynı dönemine göre' },
-  epsGrowth: { label: 'Kâr büyümesi',     f: fmt.pct, pct: 1, color: 1, title: 'Yılbaşından bu yana, geçen yılın aynı dönemine göre' },
+  revGrowth: { label: 'Satış büyümesi (TL)', f: fmt.pct, pct: 1, color: 1, title: 'Yılbaşından bu yana, geçen yılın aynı dönemine göre (TL; enflasyon muhasebesi nedeniyle büyük kısmı enflasyondur)' },
+  epsGrowth: { label: 'Kâr büyümesi (TL)', f: fmt.pct, pct: 1, color: 1, title: 'Yılbaşından bu yana, geçen yılın aynı dönemine göre (TL)' },
+  revGrowthUsd: { label: 'Satış büyümesi ($)', f: fmt.pct, pct: 1, color: 1, title: 'Son 4 çeyreğin satışı / önceki 4 çeyrek, her çeyrek kendi dönem sonu kuruyla dolara çevrilerek (enflasyondan arındırılmış büyümeye yakın)' },
+  epsGrowthUsd: { label: 'Kâr büyümesi ($)', f: fmt.pct, pct: 1, color: 1, title: 'Son 4 çeyreğin net kârı / önceki 4 çeyrek, dolar bazında (iki dönemde de kâr varsa)' },
+  valScore:  { label: 'Değerleme skoru', f: x => !ok(x) ? '—' : `<span class="score ${x >= 70 ? 'hi' : x >= 40 ? 'mid' : 'lo'}">${x}</span>`, title: 'Değerleme skoru (0–100, yüksek = göreli ucuz): sektörüne göre, kendi geçmişine göre ve nakit akışına göre (ters DCF; finansallarda gerekçeli PD/DD) bileşenlerinin ortalaması' },
+  peP:       { label: 'F/K dilimi',      f: x => !ok(x) ? '—' : '%' + Math.round(x * 100), title: 'Bugünkü F/K\'nın kendi son ~2 yıllık geçmişindeki yeri: %10 = geçmişinin en ucuz %10\'unda' },
+  pbP:       { label: 'PD/DD dilimi',    f: x => !ok(x) ? '—' : '%' + Math.round(x * 100), title: 'Bugünkü PD/DD\'nin kendi son ~3 yıllık geçmişindeki yeri: %10 = geçmişinin en ucuz %10\'unda' },
+  evEbitdaP: { label: 'FD/FAVÖK dilimi', f: x => !ok(x) ? '—' : '%' + Math.round(x * 100), title: 'Bugünkü FD/FAVÖK\'ün kendi son ~2 yıllık geçmişindeki yeri' },
+  pbFairRatio: { label: 'PD/DD ÷ gerekçeli', f: fmt.num2, title: 'Finansal şirketler: gerçek PD/DD / özkaynak kârlılığına göre olması gereken PD/DD (aynı gruptaki şirketlerden). 1\'in altı: kârlılığına göre ucuz' },
   divYield:  { label: 'Bu yıl verim',     f: fmt.pctPlain, pct: 1 },
   divCur:    { label: 'Bu yıl temettü ₺', f: x => !ok(x) || x === 0 ? '—' : fmt.price(x) },
   divYieldPrev: { label: 'Geçen yıl verim', f: fmt.pctPlain, pct: 1 },
@@ -84,8 +91,8 @@ export const VIEWS = {
   temettu:  { label: 'Temettü',  cols: ['_idx', 'last', 'dsScore', 'yieldPct', 'ttmYield', 'divYield', 'divYieldPrev', '_nextDiv', 'nextDivNet', 'divYears5', 'payout'],
               extra: ['nextDivYield', 'divYieldAvg', 'divYieldAvgPrev', 'divCur', 'divPrev', 'divGrowth', 'divFreq', 'lastDivDate', 'lastDivAmt', 'lastDivYieldAvg',
                       'divStreak', 'divAvg5', 'yieldRel', 'yieldMed', 'yieldPctAbs'] },
-  temel:    { label: 'Temel',    cols: ['_idx', 'last', 'mcap', 'pe', 'pb', 'evEbitda', 'roe', 'netMargin', 'fScore', 'dcfUpside'],
-              extra: ['dcfImpliedG', 'dcfFair', 'opMargin', 'de', 'revGrowth', 'epsGrowth', 'divYield', 'freeFloat', '_sector'] },
+  temel:    { label: 'Temel',    cols: ['_idx', 'last', 'mcap', 'valScore', 'pe', 'pb', 'evEbitda', 'roe', 'revGrowthUsd', 'fScore'],
+              extra: ['peP', 'pbP', 'evEbitdaP', 'pbFairRatio', 'epsGrowthUsd', 'netMargin', 'dcfImpliedG', 'dcfUpside', 'dcfFair', 'opMargin', 'de', 'revGrowth', 'epsGrowth', 'divYield', 'freeFloat', '_sector'] },
 };
 export const ST = { up: ['Al', 'up'], down: ['Sat', 'down'] };
 export const ICHI = { above: ['Bulut üstü', 'up'], below: ['Bulut altı', 'down'], in: ['Bulut içi', ''] };
@@ -180,8 +187,8 @@ export const PRESETS = [
   { id: 'dcfModest', label: 'Mütevazı fiyatlama', test: s => ok(s.dcfImpliedG) && s.dcfImpliedG <= 0.02, hint: 'Ters DCF: fiyat, serbest nakit akışının dolar bazında en fazla %2 büyümesini varsayıyor', sort: ['dcfImpliedG', 1] },
   { id: 'fStrong',  label: 'Güçlü F-skoru',    test: s => s.fScore >= 7, hint: 'Piotroski F-skoru ≥ 7', sort: ['fScore', -1] },
   { id: 'divReg',   label: 'Düzenli temettü',  test: s => s.divYears5 >= 5, hint: 'Son 5 yılın her birinde temettü ödedi', sort: ['divAvg5', -1] },
-  { id: 'value',    label: 'Ucuz',             test: s => s.pe > 0 && s.pe < 8 && s.pb > 0 && s.pb < 1.5, hint: 'F/K < 8 ve PD/DD < 1,5', sort: ['pe', 1] },
-  { id: 'quality',  label: 'Kârlı büyüme',     test: s => s.roe > 0.25 && s.netMargin > 0.1 && s.revGrowth > 0, hint: 'ÖK kârlılığı > %25, net marj > %10, satış büyüyor', sort: ['roe', -1] },
+  { id: 'value',    label: 'Göreli ucuz',      test: s => s.valScore >= 70 && s.valSec >= 60, hint: 'Değerleme skoru ≥ 70 ve sektörüne göre de ucuz tarafta (sektör bileşeni ≥ 60)', sort: ['valScore', -1] },
+  { id: 'quality',  label: 'Kârlı büyüme',     test: s => s.roe > 0.25 && s.netMargin > 0.1 && s.revGrowthUsd > 0, hint: 'ÖK kârlılığı > %25, net marj > %10 ve dolar bazında satış büyümesi > 0', sort: ['roe', -1] },
 ];
 /* Hazır tarama grupları (tarama ekranında başlık altında toplanır) */
 export const PRESET_GROUPS = { teknik: 'Teknik', temettu: 'Temettü', temel: 'Temel' };

@@ -1,4 +1,5 @@
 import { renderDcfPanel } from './dcf.js';
+import { renderValBands, valPanelHtml } from './valuation.js';
 import { loadFin, renderFinPanel, renderQualityPanel } from './quality.js';
 import { atr, bollinger, fisher, ichimoku, macd, rsi, sma, stochRsi, supertrend, vwma } from '../ind.js';
 import { BY, DATA, DIV_Y, HIST, MEDIANS, loadHist } from './data.js';
@@ -102,7 +103,7 @@ export async function renderDetail(t) {
   const tab = tabs.some(([k]) => k === state.dtab) ? state.dtab : 'genel';
   const fundRows = [
     ['Piyasa değeri', 'mcap', x => fmt.big(x) + ' ₺'], ['F/K', 'pe'], ['PD/DD', 'pb'], ['FD/FAVÖK', 'evEbitda'],
-    ['Net marj', 'netMargin'], ['ÖK kârlılığı', 'roe'], ['Borç / ÖK', 'de'], ['Satış büyümesi', 'revGrowth'], ['Kâr büyümesi', 'epsGrowth'], [`Temettü verimi (${DIV_Y})`, 'divYield'], ['Dağıtma oranı', 'payout'], ['Halka açıklık', 'freeFloat'],
+    ['Net marj', 'netMargin'], ['ÖK kârlılığı', 'roe'], ['Borç / ÖK', 'de'], ['Satış büyümesi ($)', 'revGrowthUsd'], ['Kâr büyümesi ($)', 'epsGrowthUsd'], ['Satış büyümesi (TL)', 'revGrowth'], ['Kâr büyümesi (TL)', 'epsGrowth'], [`Temettü verimi (${DIV_Y})`, 'divYield'], ['Dağıtma oranı', 'payout'], ['Halka açıklık', 'freeFloat'],
   ];
 
   view.innerHTML = `
@@ -174,6 +175,7 @@ export async function renderDetail(t) {
     <section class="panel" id="qualPanel"><h2>Temettü güvenliği ve finansal kalite</h2><p class="muted">Yükleniyor…</p></section>
   </div>
   <div class="dpane" data-pane="temel"${tab === 'temel' ? '' : ' hidden'}>
+    <section class="panel valpanel" id="valPanel">${valPanelHtml(s, med)}</section>
     <section class="panel">
       <h2>Temel veriler</h2>
       
@@ -197,7 +199,7 @@ export async function renderDetail(t) {
   if (!isIdx) {
     (s.period || s.dsScore != null ? loadFin(t) : Promise.resolve(null)).then(j => {
       if (location.hash !== `#/h/${t}`) return;
-      renderQualityPanel(s, j); renderFinPanel(s, j); renderDcfPanel(s, j);
+      renderQualityPanel(s, j); renderFinPanel(s, j); renderDcfPanel(s, j); renderValBands(j);
     }).catch(() => { renderQualityPanel(s, null); renderFinPanel(s, null); renderDcfPanel(s, null); });
   }
   try {

@@ -68,6 +68,12 @@ Tarayıcıda çalışır, telefonda ana ekrana eklenince uygulama gibi açılır
   sınırlı / sınırsız, aylık kasa (ay sonunda açık pozisyonlar o ayın son kapanışıyla) ve aylık toplam R, BIST 100 ve göreli güç
   rotasyonu ile. Tarama `#/tarama`'ya taşındı;
   hisse sayfasındaki "← Geri" gelinen sayfaya döner.
+- **Değerleme (`scripts/valuation.py`):** kendi geçmişine göre bant (F/K, PD/DD, FD/FAVÖK; her gün o gün bilinebilecek son
+  mali tabloyla — dönem sonundan 60/70/60/75 gün sonra — ve bugünkü pay sayısı × düzeltilmiş fiyatla; son 2–3 yıl), dolar bazlı
+  satış ve kâr büyümesi (son 4 çeyrek / önceki 4, her çeyrek kendi dönem sonu kuruyla), finansal şirketlerde gerekçeli PD/DD
+  (grup içinde log PD/DD ~ ÖK kârlılığı doğrusu), değerleme skoru (0–100; sektöre göre, geçmişe göre, nakit akışına göre —
+  ters DCF ya da gerekçeli PD/DD — bileşenlerinin ortalaması, en az iki bileşen). Hisse sayfasında "Değerleme özeti", Tarama'da
+  Değerleme skoru / dilim / dolar büyümesi sütunları; "Göreli ucuz" (skor ≥ 70) ve "Kârlı büyüme" (dolar bazlı) taramaları.
 - **Sağlamlık ve piyasa kademesi (`scripts/robust.py`):** her strateji için (BIST TÜM, varsayılan çıkış, sonuçlanan işlemler)
   ortalama, medyan, en iyi ve en kötü %5 hariç ortalama, en iyi 3 hariç toplam, en iyi %5'in kârdaki payı, yıllara göre ≥ 10R işlem,
   R dağılımı ve etiket (Dengeli / Büyük kazançlara dayalı / Birkaç işleme bağlı). Piyasa kademesi: BIST TÜM'de 200 günlük

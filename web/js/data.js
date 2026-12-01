@@ -89,7 +89,7 @@ export function sectorMedians(stocks) {
   const out = {};
   for (const [sec, list] of Object.entries(by)) {
     out[sec] = { n: list.length };
-    for (const k of ['pe', 'pb', 'evEbitda', 'netMargin', 'roe', 'de', 'revGrowth', 'epsGrowth', 'divYield', 'payout', 'freeFloat', 'mcap'])
+    for (const k of ['pe', 'pb', 'evEbitda', 'netMargin', 'roe', 'de', 'revGrowth', 'epsGrowth', 'revGrowthUsd', 'epsGrowthUsd', 'divYield', 'payout', 'freeFloat', 'mcap'])
       out[sec][k] = median(list.filter(s => !((k === 'pe' || k === 'evEbitda') && s[k] <= 0)).map(s => s[k]));
   }
   return out;
