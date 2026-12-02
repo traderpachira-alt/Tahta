@@ -1,5 +1,5 @@
 {
-"guncelleme":"2026-12-02T08:47:44+00:00",
+"guncelleme":"2026-12-02T09:03:07+00:00",
 "sinyaller":{
 "donchian|1D|AHGAZ|2026-09-11":{
 "cikis":{
@@ -277,6 +277,19 @@
 "s0":8.738,
 "sonradan":true,
 "t":"METRO",
+"tf":"1D"
+},
+"donchian|1D|OZYSR|2026-12-02":{
+"d":"2026-12-02",
+"e":14.75,
+"idx":"TÜM",
+"ilk":"2026-12-02T09:03:07+00:00",
+"info":{
+"top":14.74
+},
+"k":"donchian",
+"s0":13.703,
+"t":"OZYSR",
 "tf":"1D"
 },
 "donchian|1D|RYGYO|2026-10-06":{
