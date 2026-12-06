@@ -55,5 +55,22 @@ class H4Test(unittest.TestCase):
         self.assertAlmostEqual(g["turn"].iloc[-1], prev.loc[day])
 
 
+class LoadH4RawTest(unittest.TestCase):
+    def test_raw_sink_does_not_break_h4(self):
+        """Arşiv için ham saatlik çubuklar toplanırken 4 saatlik mumlar yine üretilmeli (indirme sonucu parametreyi ezmemeli)."""
+        from unittest import mock
+        h = hourly(60)
+        dl = pd.concat({"AAA.IS": h}, axis=1)
+        days = pd.DatetimeIndex(sorted(set(h.index.tz_localize(None).normalize())))
+        daily = pd.DataFrame({"Close": 100.2 + 8, "Volume": 1000.0}, index=days)
+        fake = mock.MagicMock()
+        fake.download.return_value = dl
+        with mock.patch.dict(sys.modules, {"yfinance": fake}):
+            sink = {}
+            out = intraday.load_h4(["AAA"], {"AAA": daily}, log=lambda m: None, raw=sink)
+        self.assertIn("AAA", out)
+        self.assertEqual(len(sink["AAA"]), len(h))
+
+
 if __name__ == "__main__":
     unittest.main()

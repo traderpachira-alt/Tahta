@@ -53,14 +53,14 @@ def load_h4(symbols: list[str], daily: dict[str, pd.DataFrame], log=print, raw: 
     for i in range(0, len(symbols), 100):  # Yahoo'yu yormamak için 100'erli gruplar
         chunk = symbols[i:i + 100]
         try:
-            raw = yf.download([s + ".IS" for s in chunk], period="730d", interval="1h", auto_adjust=False,
+            dl = yf.download([s + ".IS" for s in chunk], period="730d", interval="1h", auto_adjust=False,
                               progress=False, group_by="ticker", threads=True)
         except Exception as e:  # noqa: BLE001
             log(f"  saatlik veri alınamadı ({e})")
             continue
         for s in chunk:
             try:
-                h = raw[s + ".IS"]
+                h = dl[s + ".IS"]
             except KeyError:
                 continue
             if raw is not None:
