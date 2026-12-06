@@ -800,7 +800,7 @@ def _year_card(items, idx, pf, prices):
 
 
 def write_signals(out: Path, prices: dict[str, pd.DataFrame], stocks: list[dict], idx: pd.DataFrame | None = None, intraday_on: bool = True,
-                  div_events: dict | None = None, cache_dir: Path | None = None):
+                  div_events: dict | None = None, cache_dir: Path | None = None, raw_dir: Path | None = None):
     """Tüm stratejiler (scripts/strategies/), desteklediği periyotlarda (günlük, 4 saatlik): açık sinyaller, hazırlanan
     kurulumlar, son sonuçlar ve geriye dönük test (data/signals.json)."""
     t0 = time.time()
@@ -824,7 +824,9 @@ def write_signals(out: Path, prices: dict[str, pd.DataFrame], stocks: list[dict]
         info["h4Req"] = len(liquid)
         try:
             th = time.time()
-            h4 = intraday.load_h4(liquid, prices, log=lambda m: print(m, flush=True))
+            sink = {} if raw_dir else None
+            h4 = intraday.load_h4(liquid, prices, log=lambda m: print(m, flush=True), raw=sink)
+            save_raw(raw_dir, "saatlik", sink)
             print(f"  4 saatlik veri {time.time() - th:.0f} sn.", flush=True)
             info["h4"] = len(h4)
             if h4:
@@ -984,6 +986,17 @@ def data_health(n_ok, n_all, index_date, measures_at, upcoming_at, n_div, is_sum
     bad = [x["n"] for x in h if x["ok"] is False]
     print("Veri sağlığı: " + ("sorun yok." if not bad else "sorunlu → " + ", ".join(bad)), flush=True)
     return h
+
+
+def save_raw(d: Path | None, name: str, data: dict | None) -> None:
+    """İndirilen ham fiyatlar (kalıcı arşiv için, scripts/archive.py okur); d yoksa hiçbir şey yapılmaz."""
+    if not d or not data:
+        return
+    try:
+        d.mkdir(parents=True, exist_ok=True)
+        pd.to_pickle(data, d / f"{name}.pkl")
+    except Exception as e:  # noqa: BLE001 — arşiv yan iştir, yayını durdurmaz
+        print(f"  ham fiyatlar kaydedilemedi ({e}).", flush=True)
 
 
 def download_prices(symbols: list[str]) -> dict[str, pd.DataFrame]:
@@ -1171,7 +1184,9 @@ def main():
     ap.add_argument("--div-max-per-run", type=int, default=120, help="bir çalışmada en fazla kaç hissenin temettü geçmişi (temettuhisseleri) çekilsin")
     ap.add_argument("--sample", action="store_true", help="internetsiz deneme için ÖRNEK veri üret")
     ap.add_argument("--limit", type=int, default=0, help="yalnızca ilk N hisse (deneme için)")
+    ap.add_argument("--raw-dir", default=None, help="indirilen ham günlük/saatlik fiyatları bu klasöre yaz (kalıcı arşiv için)")
     args = ap.parse_args()
+    raw_dir = Path(args.raw_dir) if args.raw_dir and not args.sample else None
 
     cache_dir = Path(args.cache_dir)
     tickers, tier, bist_names, index_date = load_universe(cache_dir)
@@ -1197,6 +1212,7 @@ def main():
     else:
         print(f"{len(tickers)} hisse + {INDEX} fiyatları indiriliyor…", flush=True)
         prices = download_prices(tickers + [INDEX])
+        save_raw(raw_dir, "gunluk", prices)   # düzeltmeden önce, Yahoo'dan geldiği hâliyle
         # Yahoo'nun fiyatlara yansıtmadığı bedelsiz / bölünme / birleşme: açılış önceki kapanıştan %11'den fazla farklıysa
         # (BIST sınırı %10) önceki fiyatlar geriye doğru düzeltilir (scripts/corpact.py)
         corp = corpact.adjust_all(prices)
@@ -1293,7 +1309,8 @@ def main():
     sig_info = None
     try:
         sig_info = write_signals(out, {t: prices[t] for t in ok}, stocks, prices.get(INDEX), intraday_on=not args.sample and not args.no_intraday,
-                                 div_events=div_events, cache_dir=None if args.sample else cache_dir)
+                                 div_events=div_events, cache_dir=None if args.sample else cache_dir,
+                                 raw_dir=raw_dir)
     except Exception as e:  # noqa: BLE001 — sinyal hatası yayını durdurmasın
         print(f"  Sinyaller üretilemedi ({e}).", flush=True)
 

@@ -72,13 +72,29 @@ jobs:
           key: fundamentals-${{ github.run_id }}
           restore-keys: fundamentals-
 
+      # Kalıcı arşiv ("veri" dalı) açılır. İş akışı önbelleği silinmişse (GitHub 7 gün kullanılmayan önbelleği siler)
+      # mali tablolar ve temettü geçmişi arşivden kurulur; kaynaklardan baştan çekilmeleri beklenmez.
+      - name: Arşivi aç
+        id: arsiv
+        if: steps.kind.outputs.ui_only != 'true'
+        continue-on-error: true
+        run: |
+          if git ls-remote --exit-code --heads origin veri >/dev/null 2>&1; then
+            git fetch -q --depth=1 origin veri
+            git worktree add -q -B veri arsiv FETCH_HEAD
+          else
+            git worktree add -q --detach arsiv
+            (cd arsiv && git checkout -q --orphan veri && git rm -rfq . && git clean -fdq)
+          fi
+          python scripts/archive.py --restore --out arsiv --cache .cache
+
       # Veri indirme başarısız olursa (ör. Yahoo hisselerin son gününü henüz vermedi; bkz. fetch_data.StaleData) iş durmaz:
       # aşağıda son sağlam veri geri yüklenir ve arayüz onunla yayınlanır. Veri hiçbir zaman geriye gitmez.
       - name: Veriyi çek
         id: fetch
         if: steps.kind.outputs.ui_only != 'true'
         continue-on-error: true
-        run: python scripts/fetch_data.py --out site
+        run: python scripts/fetch_data.py --out site --raw-dir ham
 
       # Önbellek veri çekiminden hemen sonra kaydedilir: sonraki adımlar (yayın) başarısız olsa da çekilen veriler kaybolmaz.
       - name: Önbelleği kaydet
@@ -122,7 +138,8 @@ jobs:
             echo "::warning::Veri güncellenemedi; arayüz son sağlam veriyle ($upd) yayınlanıyor. Bir sonraki güncelleme yeniden dener."
           fi
 
-      # Kalıcı arşiv ("veri" dalı): canlı sinyal sicili, mali tablo yedeği, günlük özet ve sinyal görüntüleri.
+      # Kalıcı arşiv ("veri" dalı): canlı sinyal sicili, mali tablo yedeği, günlük özet ve sinyal görüntüleri,
+      # fiyat geçmişi (günlük 2010'dan beri, saatlik), temettü geçmişi yedeği.
       # Yalnızca veri başarıyla güncellendiğinde; arşiv hatası yayını durdurmaz.
       - name: Arşive yaz
         if: steps.fetch.outcome == 'success'
@@ -130,14 +147,10 @@ jobs:
         run: |
           git config user.name "tahta-arsiv"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git ls-remote --exit-code --heads origin veri >/dev/null 2>&1; then
-            git fetch -q --depth=1 origin veri
-            git worktree add -q -B veri arsiv FETCH_HEAD
-          else
-            git worktree add -q --detach arsiv
-            (cd arsiv && git checkout -q --orphan veri && git rm -rfq . && git clean -fdq)
+          if [ "${{ steps.arsiv.outcome }}" != "success" ]; then
+            echo "::warning::Arşiv açılamadı; bu çalışmada arşive yazılmıyor."; exit 0
           fi
-          python scripts/archive.py --site site --cache .cache --out arsiv
+          python scripts/archive.py --site site --cache .cache --out arsiv --raw ham
           cd arsiv
           git add -A
           if git diff --cached --quiet; then echo "Arşivde değişiklik yok."; exit 0; fi

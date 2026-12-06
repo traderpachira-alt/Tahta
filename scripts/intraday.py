@@ -44,8 +44,9 @@ def to_h4(h: pd.DataFrame, daily: pd.DataFrame) -> pd.DataFrame | None:
     return g
 
 
-def load_h4(symbols: list[str], daily: dict[str, pd.DataFrame], log=print) -> dict[str, pd.DataFrame]:
-    """symbols için saatlik veriyi indirip 4 saatlik mumlara çevirir. Hata olursa boş sözlük döner."""
+def load_h4(symbols: list[str], daily: dict[str, pd.DataFrame], log=print, raw: dict | None = None) -> dict[str, pd.DataFrame]:
+    """symbols için saatlik veriyi indirip 4 saatlik mumlara çevirir. Hata olursa boş sözlük döner.
+    raw verilirse indirilen saatlik çubuklar (düzeltilmemiş) oraya da yazılır (kalıcı arşiv için)."""
     import yfinance as yf
 
     out = {}
@@ -62,6 +63,10 @@ def load_h4(symbols: list[str], daily: dict[str, pd.DataFrame], log=print) -> di
                 h = raw[s + ".IS"]
             except KeyError:
                 continue
+            if raw is not None:
+                hh = h.dropna(subset=["Close"])
+                if len(hh):
+                    raw[s] = hh[[c for c in ("Open", "High", "Low", "Close", "Volume") if c in hh.columns]]
             g = to_h4(h, daily[s]) if s in daily else None
             if g is not None:
                 out[s] = g

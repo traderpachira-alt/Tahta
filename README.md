@@ -231,6 +231,14 @@ veri geri yüklenir, arayüz onunla yayınlanır ve iş akışı kaydında uyar�
 - `mali/donemler.json.gz`: İş Yatırım çeyreklik kalemleri; kaynak son 12 çeyreği verse de eski dönemler arşivde birikir.
 - `ozet/YYYY/YYYY-MM-DD.json.gz` ve `sinyal/gunluk/YYYY/YYYY-MM-DD.json.gz`: günün kapanışından sonra (18:10 TSİ) hisse özeti,
   değerleme ve piyasa göstergeleri; açık sinyaller ve hazırlanan kurulumlar.
+- `fiyat/gunluk/` ve `fiyat/saatlik/`: Yahoo'dan indirildiği hâliyle (Tahta'nın bedelsiz düzeltmesinden önce) günlük ve
+  saatlik çubuklar. Yahoo günlükte son 5 yılı, saatlikte son 730 günü verir; arşivde birikir. Biten ay bir kez yazılır ve
+  değişmez (`YYYY/YYYY-AA.csv.gz`), içinde bulunulan ay gün gün (`YYYY/YYYY-AA/YYYY-AA-GG.csv.gz`). Günlük veri ilk çalışmada
+  bir kez 2010'a kadar geriye doldurulur. Okumak için `archive.load_prices(klasör, "gunluk" | "saatlik")`.
+- `onbellek/temettuhisseleri.json.gz`: temettü geçmişi yedeği.
+
+İş akışının önbelleği (`.cache`) GitHub'da 7 gün kullanılmazsa silinir. Bu durumda iş akışı veriyi çekmeden önce mali tabloları
+ve temettü geçmişini arşivden kurar (`archive.py --restore`); kaynaklardan sırayla, çalışma başına sınırla yenilenirler.
 
 ## Yerelde deneme
 
