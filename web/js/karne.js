@@ -1,5 +1,5 @@
 import { DIV_Y, MEDIANS } from './data.js';
-import { F1, esc, fmt, ok } from './util.js';
+import { F1, esc, fmt, ok, pctF } from './util.js';
 
 /* ============================================================
    Hisse karnesi: bir hissenin durumu tek bakışta, düz dille (sayı yerine etiket, terim yok).
@@ -7,7 +7,7 @@ import { F1, esc, fmt, ok } from './util.js';
    Bütün etiketler mevcut alanlardan türetilir (trend, oynaklık, değerleme skoru, F-skoru, temettü, açık sinyal).
    ============================================================ */
 export const tl = x => ok(x) ? `${fmt.price(x)} ₺` : '—';
-export const pctS = x => ok(x) ? `${x > 0 ? '+' : x < 0 ? '−' : ''}%${F1.format(Math.abs(x) * 100)}` : '—';
+export const pctS = x => pctF(x);
 export const pctP = x => ok(x) ? `%${F1.format(x * 100)}` : '—';
 // Rakamdan sonra iyelik eki: 9 kontrolün 3'ü, 5 yılın 2'sinde
 const POSS = ['ı', 'i', 'si', 'ü', 'ü', 'i', 'sı', 'si', 'i', 'u'];

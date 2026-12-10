@@ -81,6 +81,12 @@ button { cursor: pointer; }
 .search { margin-left: auto; flex: 0 1 260px; min-width: 160px; }
 .search input { width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); text-transform: uppercase; }
 .search input::placeholder { text-transform: none; color: var(--muted); }
+.sug { position: fixed; z-index: 60; margin: 0; padding: 4px; max-height: 70vh; overflow-y: auto;
+  list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.14); }
+.sug li { display: grid; grid-template-columns: 64px 1fr auto 64px; gap: 8px; align-items: baseline; padding: 9px 8px; border-radius: 7px; cursor: pointer; font-size: 13px; }
+.sug li[aria-selected="true"], .sug li:hover { background: var(--sunk); }
+.sug .sname { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sug .num { text-align: right; }
 
 .wrap {
   max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px;

@@ -36,7 +36,8 @@
     <button type="button" class="stamp" id="dataBadge" hidden></button>
     <form class="search" id="searchForm" role="search">
       <label class="sr" for="search">Hisse ara</label>
-      <input id="search" list="tickerList" placeholder="Hisse kodu, ör. THYAO" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <input id="search" placeholder="Hisse kodu veya adı" autocomplete="off" autocapitalize="characters" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="searchSug">
+      <ul id="searchSug" class="sug" role="listbox" aria-label="Öneriler" hidden></ul>
       <datalist id="tickerList"></datalist>
     </form>
     <div class="tools">

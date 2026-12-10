@@ -4,7 +4,7 @@ import { backToSimpleBtn } from './profile.js';
 import { persist, state } from './store.js';
 import { setupFacts, setupSvg } from './setupviz.js';
 import { renderArchive } from './archive.js';
-import { F0, F1, F2, cls, esc, fmt, info, ok } from './util.js';
+import { F0, F1, F2, cls, esc, fmt, info, ok, pctF } from './util.js';
 
 /* ============================================================
    Sinyaller: strateji modülleri (scripts/strategies/), açık sinyaller, hazırlanan kurulumlar, geriye dönük test
@@ -18,7 +18,7 @@ const prevBday = d => { const x = new Date(d + 'T12:00:00Z'); do x.setUTCDate(x.
 const dm = d => fmt.date(d).slice(0, 5);
 const tk = a => `<td class="tk c-tk"><a class="code" href="#/h/${a.t}">${a.t}</a> ${tfChip(a.tf)}</td>`;
 /* Portföy stratejisi (ör. göreli güç rotasyonu): tablo satırı ve kendi sayfası */
-const pct1 = x => !ok(x) ? '—' : (x > 0 ? '+' : '') + F1.format(x * 100) + '%';
+const pct1 = x => pctF(x);
 /* Hesap hücresi: son bakiye (kalın), yıllık getiri ve en büyük düşüş, altında işlem bilgisi */
 const tlFinal = x => fmt.price(x).replace(/,00$/, '') + ' ₺';
 function acctCell(ac, A, note, lab = '') {

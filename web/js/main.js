@@ -13,6 +13,7 @@ import { renderGuide } from './guide.js';
 import { renderHome } from './home.js';
 import { isSimple } from './profile.js';
 import { renderHomeSimple, renderScreenerSimple, renderSignalsSimple, renderStockSimple } from './simple.js';
+import './search.js';
 import { renderSignals } from './signals.js';
 import { parseCode, renderTransfer } from './transfer.js';
 
@@ -373,14 +374,6 @@ view.addEventListener('submit', e => {
   if (i >= 0) state.saved[i] = sv; else state.saved.push(sv); // aynı ad varsa üzerine yaz
   ui.savingOpen = false; persist(); renderScreener();
 });
-$('#searchForm').addEventListener('submit', e => {
-  e.preventDefault();
-  const q = $('#search').value.trim().toUpperCase();
-  if (!q || !DATA) return;
-  const hit = BY.has(q) || q === 'XU100' ? q : DATA.stocks.find(s => s.t.startsWith(q) || (s.name || '').toUpperCase().includes(q))?.t;
-  if (hit) { location.hash = `#/h/${hit}`; $('#search').value = ''; $('#search').blur(); }
-});
-$('#search').addEventListener('change', e => { const q = e.target.value.trim().toUpperCase(); if (BY.has(q)) $('#searchForm').requestSubmit(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
   const t = location.hash.slice(4);
   if (location.hash.startsWith('#/h/') && HIST.has(t)) drawCharts(HIST.get(t));

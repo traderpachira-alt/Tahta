@@ -1,5 +1,5 @@
 import { state } from './store.js';
-import { F1, F2, TREND, esc, fmt, ok } from './util.js';
+import { F1, F2, TREND, esc, fmt, ok, pctF } from './util.js';
 
 /* ============================================================
    Alanlar: tablo sütunları ve filtreler aynı tanımı kullanır.
@@ -18,7 +18,7 @@ export const FIELDS = {
   turnover:  { label: 'İşlem hacmi ₺',    f: fmt.vol, title: 'Son 20 günün ortalama günlük işlem hacmi (TL)' },
   volRatio:  { label: 'Hacim/Ort.',       f: fmt.x, title: 'Son gün hacmi / önceki 20 gün ortalaması' },
   rsi:       { label: 'RSI 14',           f: fmt.num },
-  macdPct:   { label: 'MACD hist.',       f: x => !ok(x) ? '—' : (x > 0 ? '+' : '') + F2.format(x * 100) + '%', pct: 1, color: 1, title: 'MACD histogramı / fiyat' },
+  macdPct:   { label: 'MACD hist.',       f: x => pctF(x, F2), pct: 1, color: 1, title: 'MACD histogramı / fiyat' },
   vsSma20:   { label: 'SMA20 farkı',      f: fmt.pct, pct: 1, color: 1 },
   vsSma50:   { label: 'SMA50 farkı',      f: fmt.pct, pct: 1, color: 1 },
   vsSma200:  { label: 'SMA200 farkı',     f: fmt.pct, pct: 1, color: 1 },
@@ -76,8 +76,8 @@ export const FIELDS = {
   fisher:    { label: 'Fisher',           f: fmt.num2, color: 1, title: 'Ehlers Fisher dönüşümü (9)' },
   atrPct:    { label: 'ATR %',            f: fmt.pctPlain, pct: 1, title: 'ATR 14 / fiyat: günlük ortalama oynaklık' },
   stDist:    { label: 'Supertrend farkı', f: fmt.pct, pct: 1, color: 1, title: 'Fiyatın Supertrend (10, 3) çizgisine uzaklığı' },
-  supDist:   { label: 'Destek uzaklığı', f: x => !ok(x) ? '—' : x === 0 ? 'bölgede' : '−' + F1.format(x * 100) + '%', pct: 1, title: 'En yakın major destek bölgesinin üst kenarına uzaklık (confluence)' },
-  resDist:   { label: 'Direnç uzaklığı', f: x => !ok(x) ? '—' : x === 0 ? 'bölgede' : '+' + F1.format(x * 100) + '%', pct: 1, title: 'En yakın major direnç bölgesinin alt kenarına uzaklık (confluence)' },
+  supDist:   { label: 'Destek uzaklığı', f: x => !ok(x) ? '—' : x === 0 ? 'bölgede' : '−%' + F1.format(x * 100), pct: 1, title: 'En yakın major destek bölgesinin üst kenarına uzaklık (confluence)' },
+  resDist:   { label: 'Direnç uzaklığı', f: x => !ok(x) ? '—' : x === 0 ? 'bölgede' : '+%' + F1.format(x * 100), pct: 1, title: 'En yakın major direnç bölgesinin alt kenarına uzaklık (confluence)' },
   vsVwma20:  { label: 'VWMA20 farkı',     f: fmt.pct, pct: 1, color: 1, title: 'Fiyatın 20 günlük hacim ağırlıklı ortalamaya uzaklığı' },
 };
 // cols: varsayılan (temel) sütunlar · extra: bu sekmeye "☰ Görünüm" panelinden eklenebilecek ilgili sütunlar

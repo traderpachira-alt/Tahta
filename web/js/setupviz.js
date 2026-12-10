@@ -1,4 +1,4 @@
-import { F1, F2, esc, fmt, ok } from './util.js';
+import { F1, F2, esc, fmt, ok, pctF } from './util.js';
 
 /* ============================================================
    Kurulum çizimi: sinyal satırında hisse koduna gelince (telefonda basılı tutunca) açılan sade mini grafik.
@@ -6,7 +6,7 @@ import { F1, F2, esc, fmt, ok } from './util.js';
    kanal tepesi, morning star mumları) çizilir. Veri: kayıtlardaki "bars" (signals.json).
    ============================================================ */
 const W = 440, H = 230, PL = 6, PT = 10, PB = 22, CH = 5.8; // CH: 9,5 px mono yazıda karakter genişliği
-const pct = (x, e) => ok(x) && ok(e) && e ? (x > e ? '+' : '') + F1.format((x / e - 1) * 100) + '%' : '';
+const pct = (x, e) => ok(x) && ok(e) && e ? pctF(x / e - 1) : '';
 const dshort = d => { const [day, time] = String(d).split(' '); return time ? `${fmt.date(day).slice(0, 5)} ${time}` : fmt.date(day).slice(0, 5); };
 
 function levels(a, u) {
