@@ -14,6 +14,7 @@ import { renderHome } from './home.js';
 import { isSimple, profile } from './profile.js';
 import { renderHomeSimple, renderPortfolioSimple, renderScreenerSimple, renderSignalsSimple, renderStockSimple } from './simple.js';
 import './search.js';
+import './terms.js';
 import { renderSignals } from './signals.js';
 import { parseCode, renderTransfer } from './transfer.js';
 

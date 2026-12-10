@@ -19,8 +19,8 @@ pop.className = 'pop';
  pop.hidden = true;
 document.body.appendChild(pop);
 export let popFor = null, popAt = 0;
-export function showPop(btn) {
-  const html = tedbirHtml(btn.dataset.tedbir);
+export function showPop(btn) { showPopHtml(btn, tedbirHtml(btn.dataset.tedbir)); }
+export function showPopHtml(btn, html) {
   if (!html) return;
   pop.innerHTML = html; pop.hidden = false; popFor = btn; popAt = performance.now();
   const r = btn.getBoundingClientRect(), w = pop.offsetWidth;
@@ -39,7 +39,7 @@ document.addEventListener('mouseover', e => {
 document.addEventListener('click', e => {
   const b = e.target.closest?.('.tedbir');
   if (b) { e.preventDefault(); e.stopPropagation(); popFor === b && !pop.hidden ? hidePop() : showPop(b); return; }
-  if (!e.target.closest?.('.pop')) hidePop();
+  if (!e.target.closest?.('.pop, [data-term]')) hidePop();
 }, true);
 // Açıldıktan hemen sonraki kaydırma (dokunma öncesi kaydırma, atalet) pencereyi kapatmasın
 addEventListener('scroll', () => { if (!pop.hidden && performance.now() - popAt > 400) hidePop(); }, true);

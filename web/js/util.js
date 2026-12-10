@@ -44,3 +44,5 @@ export function suggest(stocks, q, max = 8) {
   return stocks.map(s => [rank(s), s]).filter(([r]) => r < 9)
     .sort((a, b) => a[0] - b[0] || a[1].t.localeCompare(b[1].t)).slice(0, max).map(([, s]) => s);
 }
+// Terim eşleştirme anahtarı: küçük harf, tek boşluk, sıralama okları ve iki nokta atılır
+export const termKey = s => String(s ?? '').toLocaleLowerCase('tr-TR').replace(/[↑↓▲▼:]/g, '').replace(/\s+/g, ' ').trim();

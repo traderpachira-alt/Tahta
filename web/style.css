@@ -1124,3 +1124,5 @@ table.ymon td small.sub2 { font-size: 10px; }
 .sp-dp { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 14px; }
 .sp-dpin input { width: 120px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font: 600 15px var(--mono); text-align: right; }
 .krow.kpos { background: var(--sunk); margin: 0 -10px; padding-left: 10px; padding-right: 10px; border-radius: 8px; border-top: 0; }
+[data-term] { text-decoration: underline dotted var(--muted); text-underline-offset: 3px; cursor: help; }
+.pop .tdef { margin: 0; line-height: 1.5; font-size: 13px; }
