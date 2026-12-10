@@ -391,6 +391,7 @@ function navSync() {
   document.querySelectorAll('[data-nav="karsilastir"]').forEach(a => { a.hidden = sade; });
   document.querySelectorAll('[data-nav="tarama"]').forEach(a => { const t = [...a.childNodes].findLast(n => n.nodeType === 3); if (t) t.textContent = find ? 'Hisse bul' : 'Tarama'; });
 }
+navSync(); // veri gelmeden de menü profile göre
 // Hisse sayfasındaki "← Geri": hangi sayfadan gelindiyse oraya (doğrudan açıldıysa taramaya)
 document.addEventListener('click', e => {
   const a = e.target.closest?.('a[data-back]');
