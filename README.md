@@ -192,12 +192,13 @@ simülasyonu (100.000 ₺ bakiye, işlem başına bakiyenin %1’i — strateji 
 (sert kırmızı + doji) ve ertesi gün tamamlanabilecek hisseleri tetik fiyatı, tahmini stop ve FVG engeliyle gösterir (tetiğe
 uzaklık en fazla %6). Kurallar BIST'te seçildi; ABD ve Almanya'da etki bulunmadı.
 
-Rise Baby (`scripts/strategies/risebaby.py`, yalnızca günlük): son 10 günün dibinde çekiç (alt fitil ≥ 2 × gövde ve mumun
-yarısı, üst fitil ≤ %25, boyu ≥ 0,5 ATR) ve ertesi gün çekicin tepesinin üstünde kapanan yeşil mum; morning star'daki FVG
-filtresi. Giriş onay kapanışında, stop iki mumun en düşüğünün %0,1 altında, +1R sonrası takip stopu. Hazırlanan kurulumlar:
-çekiç oluşmuş, ertesi gün onay bekleniyor. Araştırma 2016–2026 (2016 öncesi Yahoo BIST verisinde açılış fiyatı güvenilmez):
-kurallar 2016–20'de seçildi, 2021–26'da sınandı; aynı testte yutan boğa ve içeride mum kırılımı geçmedi. 4 saatlikte
-rastgeleden iyi ama zayıf ve kısa veriye dayalı olduğu için açılmadı.
+Rise Baby (`scripts/strategies/risebaby.py`, günlük ve 4 saatlik): son 10 mumun dibinde çekiç (alt fitil ≥ 2 × gövde ve mumun
+yarısı, üst fitil ≤ %25, boyu günlükte ≥ 0,5 ATR, 4 saatlikte ≥ 0,8 ATR — motor periyodu `F["tf"]` ile verir) ve bir sonraki
+mumda çekicin tepesinin üstünde kapanan yeşil mum; morning star'daki FVG filtresi. Giriş onay kapanışında, stop iki mumun en
+düşüğünün %0,1 altında, +1R sonrası takip stopu; hesap simülasyonunda işlem başına %2 risk. Hazırlanan kurulumlar: çekiç
+oluşmuş, bir sonraki mumda onay bekleniyor. Araştırma 2016–2026 (2016 öncesi Yahoo BIST verisinde açılış fiyatı güvenilmez):
+kurallar 2016–20'de seçildi, 2021–26'da sınandı; aynı testte yutan boğa ve içeride mum kırılımı geçmedi. 4 saatlik 2024–26
+(~2,8 yıl) verisiyle seçildi. 1 saatlik mumlarda, kriptoda ve emtia vadelilerinde avantaj bulunmadı.
 
 Aynı kurallar 4 saatlik mumlarda da çalışır (`scripts/intraday.py`, testleri `tests/test_intraday.py`): Yahoo'nun
 saatlik verisi (son ~2 yıl) günde iki muma çevrilir (açılış–13:30 ve 13:30–kapanış), bölünmelere göre günlük

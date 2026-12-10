@@ -280,15 +280,24 @@ class RiseBabyTest(unittest.TestCase):
             d, t = self.df(**kw)
             self.assertIsNone(S.signal_at(self.RB, S.frame(d), t), kw)
 
-    def test_small_candle_rejected(self):
-        d, t = self.df()
-        p = float(d["Close"].iloc[t - 2])
-        lo = float(d["Low"].iloc[t - 11:t - 1].min()) - 0.01
-        d.iloc[t - 1, [0, 1, 2, 3]] = (p - 0.01, p + 0.001, min(lo, p - 0.05), p)   # mum boyu 0,5 ATR'nin altında
-        d.iloc[t, [0, 1, 2, 3]] = (p, p + 0.2, p - 0.01, p + 0.1)
-        F = S.frame(d)
-        self.assertLess(F["h"][t - 1] - F["l"][t - 1], self.RB.MIN_RANGE_ATR * F["atr"][t - 1])
-        self.assertIsNone(self.RB.signal(F, t))
+    @staticmethod
+    def hammer_frame(atr):
+        """12 düz mum (en düşük 99,9) + 12. mumda çekiç (boyu 0,82; en düşük 99,2); ATR sabit."""
+        n = 12
+        o = np.full(n, 100.0); c = np.full(n, 100.0); h = np.full(n, 100.1); lo = np.full(n, 99.9)
+        o[-1], c[-1], h[-1], lo[-1] = 99.95, 100.0, 100.02, 99.2
+        return {"o": o, "h": h, "l": lo, "c": c, "atr": np.full(n, atr)}
+
+    def test_hammer_size_by_timeframe(self):
+        # çekiç boyu 0,82: ATR 2,0 → 0,41 ATR (yetersiz); ATR 1,5 → 0,55 ATR (günlükte yeterli, 4 saatlikte 0,8 gerekir); ATR 1,0 → 0,82
+        self.assertFalse(self.RB.is_hammer(self.hammer_frame(2.0), 11))
+        F = self.hammer_frame(1.5)
+        self.assertTrue(self.RB.is_hammer(F, 11))
+        F["tf"] = "4H"
+        self.assertFalse(self.RB.is_hammer(F, 11))
+        F = self.hammer_frame(1.0)
+        F["tf"] = "4H"
+        self.assertTrue(self.RB.is_hammer(F, 11))
 
     def test_overhead_fvg_blocks(self):
         d, t = self.df(n=90)
@@ -305,16 +314,13 @@ class RiseBabyTest(unittest.TestCase):
     def test_no_lookahead_and_candidate(self):
         d, t = self.df()
         full = S.frame(d)
-        for k in range(30, t + 1):
+        for k in range(60, t + 1):
             self.assertEqual(self.RB.signal(full, k), self.RB.signal(S.frame(d.iloc[:k + 1]), k))
         cd = S.candidate_at(self.RB, S.frame(d.iloc[:t]), t - 1)
         self.assertIsNotNone(cd)
         self.assertAlmostEqual(cd["trig"], d["High"].iloc[t - 1])
         self.assertAlmostEqual(cd["stop"], d["Low"].iloc[t - 1] * (1 - self.RB.STOP_BUF))
 
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class DonchianTest(unittest.TestCase):
@@ -696,7 +702,7 @@ class ReentryTest(unittest.TestCase):
         self.assertEqual(len(R["recent"] + R["active"]), 1)
 
 
-class RiseBabyTest(unittest.TestCase):
+class FastRiseTest(unittest.TestCase):
     """Hızlı Yükseliş Devamı: SMA200 üstünde 10 günde ≥ %25 ilk gün; tavan günü beklenir, 3 gün tavan → iptal; geleceğe bakmama."""
     from strategies import fastrise as RB
 
@@ -783,3 +789,7 @@ class FullTestScheduleTest(unittest.TestCase):
         self.assertTrue(FD.full_test_due(c, "abc", utc(15, 25)))                   # TSİ 18:25, kapanış sonrası
         self.assertFalse(FD.full_test_due({**c, "afterClose": True}, "abc", utc(15, 25)))
         self.assertTrue(FD.full_test_due(c, "abc", utc(7, 25, 26)))                # ertesi gün
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -225,6 +225,7 @@ def run(prices: dict[str, pd.DataFrame], tiers: dict[str, str | None], strat=Non
         if F is None or tier not in ("30", "50", "100", "TÜM"):
             continue
         F["sym"] = sym          # fiyat dışı veri kullanan stratejiler için (ör. temettü takvimi)
+        F["tf"] = tf            # periyoda göre ayar kullanan stratejiler için (ör. Rise Baby çekiç boyu)
         n = len(F["c"])
         start = max(strat.WARMUP, n - years * 252 * bpd)
         busy = {v: -1 for v in V}

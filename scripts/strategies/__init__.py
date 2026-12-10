@@ -9,8 +9,8 @@ sinyale uzun tutan çıkış vermek, onu sıradan bir piyasa bahsine çevirir.
 
 Strateji haritası (ne yakalıyor · süre · ortam · çıkış):
   morningstar  sert düşüş sonrası kısa vadeli dönüş (aşırı satışın tükenmesi) · ~9 gün · her ortam · +1R sonrası takip stopu
-  risebaby     son 10 günün dibinde çekiç + ertesi gün onay (dipte alıcının geri gelmesi) · ~10 gün · her ortam · +1R sonrası
-               takip stopu (morning star ile örtüşmesi %7; aynı FVG filtresi)
+  risebaby     son 10 mumun dibinde çekiç + ertesi mumda onay (dipte alıcının geri gelmesi) · ~10 gün · her ortam · +1R sonrası
+               takip stopu (morning star ile örtüşmesi %7; aynı FVG filtresi) · günlük ve 4 saatlik (çekiç boyu 0,5 / 0,8 ATR)
   donchian     yükseliş trendinde devam eden kırılım (momentum) · ~3–4 hafta · yükseliş trendi · kanal çıkışı (10 günlük dip)
   fvgpb        trend içi geri çekilme: itkinin bıraktığı yükseliş FVG'sine ilk dönüşte teyitli giriş · ~3 hafta · yükseliş trendi ·
                kanal çıkışı (Donchian'la aynı trendlerde sık örtüşür; kırılım yerine geri çekilmede ikinci giriş)
@@ -73,6 +73,7 @@ Arayüz (modül düzeyinde):
                       (açık işlemde "stop_now", "armed" ve isteğe bağlı "exit_level": kapanışla çıkış seviyesi)
   ACCOUNT_RISK        hesap simülasyonunda işlem başına risk (bakiyenin oranı); yoksa signals.ACCOUNT["risk"]
   F["sym"]            motorun verdiği hisse kodu: fiyat dışı veri (ör. temettü takvimi) modül düzeyinde tutulup bununla okunur
+  F["tf"]             motorun verdiği periyot ("1D" / "4H"); yoksa günlük sayılır
   candidate(...)["info"] / signal(...)["info"]  kayıtlara aynen eklenen ek bilgi (sayfada gösterilir)
   REENTRY             stop sonrası yeniden giriş penceresi (gün; 0/yok = kapalı): başlangıç stopu tetiklendikten sonra bu süre içinde
                       kapanış ilk girişin üstüne dönerse bir kez daha girilir (stop: çıkıştan bu yana en düşük − 0,2 ATR, en fazla
