@@ -10,7 +10,7 @@ import { karneHtml } from './karne.js';
 import { backToSimpleBtn, profile } from './profile.js';
 import { state } from './store.js';
 import { tedbirIcon } from './tedbir.js';
-import { F1, F2, F4, TREND, cls, esc, fmt, info, ok } from './util.js';
+import { F1, F2, F4, TREND, cls, esc, fmt, info, ok, skel } from './util.js';
 
 /* ============================================================
    Hisse detayı
@@ -172,10 +172,10 @@ export async function renderDetail(t) {
     </section>
   </div>
   </div>
-  ${isIdx ? '' : `<div class="dpane" data-pane="sr"${tab === 'sr' ? '' : ' hidden'}>${s.srRes || s.srSup ? srPanelHtml(s) : hasSr ? '<p class="muted">Yükleniyor…</p>' : ''}</div>
+  ${isIdx ? '' : `<div class="dpane" data-pane="sr"${tab === 'sr' ? '' : ' hidden'}>${s.srRes || s.srSup ? srPanelHtml(s) : hasSr ? '${skel(4)}' : ''}</div>
   <div class="dpane" data-pane="temettu"${tab === 'temettu' ? '' : ' hidden'}>
-    <section class="panel" id="divPanel"><h2>Temettü geçmişi</h2><p class="muted">Yükleniyor…</p></section>
-    <section class="panel" id="qualPanel"><h2>Temettü güvenliği ve finansal kalite</h2><p class="muted">Yükleniyor…</p></section>
+    <section class="panel" id="divPanel"><h2>Temettü geçmişi</h2>${skel(4)}</section>
+    <section class="panel" id="qualPanel"><h2>Temettü güvenliği ve finansal kalite</h2>${skel(4)}</section>
   </div>
   <div class="dpane" data-pane="temel"${tab === 'temel' ? '' : ' hidden'}>
     <section class="panel valpanel" id="valPanel">${valPanelHtml(s, med)}</section>
@@ -191,8 +191,8 @@ export async function renderDetail(t) {
       </dl>
       <p class="muted" style="font-size:12px;margin:8px 0 0">${s.period ? `Son bilanço: <b>${esc(s.period)}</b> · ` : 'Mali tablo bulunamadı · '}Gelir kalemleri son 12 ay. ${s.finGroup === 'UFRS' ? 'Banka/sigorta: satışa dayalı oranlar hesaplanmaz. ' : ''}Sektör: ${esc(s.sector || '—')} (${med.n || 0} hisse).</p>
     </section>
-    <section class="panel" id="finPanel"><h2>Mali tablolar</h2><p class="muted">Yükleniyor…</p></section>
-    <section class="panel" id="dcfPanel"><h2>DCF · indirgenmiş nakit akışı</h2><p class="muted">Yükleniyor…</p></section>
+    <section class="panel" id="finPanel"><h2>Mali tablolar</h2>${skel(4)}</section>
+    <section class="panel" id="dcfPanel"><h2>DCF · indirgenmiş nakit akışı</h2>${skel(4)}</section>
   </div>`}
   <div class="dpane" data-pane="sektor"${tab === 'sektor' ? '' : ' hidden'}>
   ${peers.length > 1 ? `<section class="panel peers"><h2>${esc(s.sector)} sektöründeki hisseler</h2>

@@ -4,7 +4,7 @@ import { backToSimpleBtn } from './profile.js';
 import { persist, state } from './store.js';
 import { setupFacts, setupSvg } from './setupviz.js';
 import { renderArchive } from './archive.js';
-import { F0, F1, F2, cls, esc, fmt, info, ok, pctF } from './util.js';
+import { F0, F1, F2, cls, esc, fmt, info, ok, pctF, skelPage } from './util.js';
 
 /* ============================================================
    Sinyaller: strateji modülleri (scripts/strategies/), açık sinyaller, hazırlanan kurulumlar, geriye dönük test
@@ -376,7 +376,7 @@ export async function renderSignals() {
   destroyCharts();
   if (location.hash.startsWith('#/sinyal/arsiv')) return renderArchive();
   document.title = 'Sinyaller · Tahta';
-  if (!SIG) view.innerHTML = '<p class="empty">Yükleniyor…</p>';
+  if (!SIG) view.innerHTML = skelPage();
   let S;
   try { S = await loadSignals(); } catch { view.innerHTML = '<p class="empty">Sinyal verisi henüz yok; bir sonraki güncellemede oluşacak.</p>'; return; }
   if (!location.hash.startsWith('#/sinyal')) return;

@@ -2,7 +2,7 @@ import { loadHist, vopt, vurl } from './data.js';
 import { view } from './dom.js';
 import { bindPreview } from './signals.js';
 import { persist, state } from './store.js';
-import { F1, F2, cls, esc, fmt, ok, pctF } from './util.js';
+import { F1, F2, cls, esc, fmt, ok, pctF, skelPage } from './util.js';
 
 /* ============================================================
    İşlem arşivi: stratejilerin geriye dönük testte sonuçlanan bütün işlemleri (varsayılan çıkış), filtrelenebilir. Açık
@@ -156,7 +156,7 @@ function drawResults() {
 
 export async function renderArchive() {
   document.title = 'İşlem arşivi · Tahta';
-  view.innerHTML = '<p class="empty">Arşiv yükleniyor…</p>';
+  view.innerHTML = skelPage();
   try { await load(); } catch { view.innerHTML = '<p class="empty">İşlem arşivi henüz yok; bir sonraki veri güncellemesinde oluşacak. <a href="#/sinyal">← Sinyaller</a></p>'; return; }
   if (!location.hash.startsWith('#/sinyal/arsiv')) return;
   const f = F();

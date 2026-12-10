@@ -46,3 +46,13 @@ export function suggest(stocks, q, max = 8) {
 }
 // Terim eşleştirme anahtarı: küçük harf, tek boşluk, sıralama okları ve iki nokta atılır
 export const termKey = s => String(s ?? '').toLocaleLowerCase('tr-TR').replace(/[↑↓▲▼:]/g, '').replace(/\s+/g, ' ').trim();
+
+/* ============================================================
+   Yükleniyor iskeletleri: içerik gelene kadar sayfanın kabaca şekli (yazı yerine gri çubuklar)
+   ============================================================ */
+const bars = n => Array.from({ length: n }, (_, i) => `<i style="width:${[92, 78, 85, 64, 88, 70][i % 6]}%"></i>`).join('');
+export const skel = (n = 3) => `<div class="skel" role="status" aria-label="Yükleniyor">${bars(n)}</div>`;
+export const skelBlock = (h = 220) => `<div class="skel" role="status" aria-label="Yükleniyor"><b style="height:${h}px"></b></div>`;
+export const skelCards = (n = 3) => `<div class="skel skelcards" role="status" aria-label="Yükleniyor">${Array.from({ length: n }, () => `<span>${bars(3)}</span>`).join('')}</div>`;
+export const skelPage = () => `<div class="skel skelpage" role="status" aria-label="Yükleniyor"><i style="width:40%;height:26px"></i><i style="width:65%"></i>
+  <div class="skelcards">${Array.from({ length: 3 }, () => `<span>${bars(3)}</span>`).join('')}</div><b style="height:260px"></b>${bars(4)}</div>`;

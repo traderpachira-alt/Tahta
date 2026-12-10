@@ -12,7 +12,7 @@ import { MODULES, PROFILES, profile, profileAsked, setModule, setProfile, setTem
 import { loadSignals } from './signals.js';
 import { persist, state, ui } from './store.js';
 import { tedbirIcon } from './tedbir.js';
-import { cls, esc, fmt, info, ok } from './util.js';
+import { cls, esc, fmt, info, ok, skelBlock, skelCards, skelPage } from './util.js';
 
 /* ============================================================
    Sade görünüm: Anasayfa, hisse karnesi, Sinyaller ve Tarama'nın düz dilli hâlleri
@@ -180,7 +180,7 @@ export function renderHomeSimple() {
   ${profileAsked() ? '' : askHtml()}
   ${pulseHtml()}
   <div class="hgrid2">${pfCardHtml()}${todayHtml()}</div>
-  <section class="hsec"><h2 class="hh">Bugünün fırsatları <a href="#/sinyal">Tüm sinyaller →</a></h2><div id="spOpps"><p class="muted">Yükleniyor…</p></div></section>
+  <section class="hsec"><h2 class="hh">Bugünün fırsatları <a href="#/sinyal">Tüm sinyaller →</a></h2><div id="spOpps">${skelCards(3)}</div></section>
   ${mineHtml()}
   ${moversHtml()}
   ${calendarHtml()}
@@ -231,7 +231,7 @@ export function renderStockSimple(t) {
   ${s.tedbir?.length ? `<p class="note-fx" style="margin:0">⚠ Borsa İstanbul bu hisseye tedbir uyguluyor (${s.tedbir.map(m => esc(m.type)).join(', ')}). Tedbirli hisselerde alım-satım kısıtlı olabilir.</p>` : ''}
   <section class="panel sp-chart"><div class="sp-charthead"><span id="spRet" class="sp-ret"></span>
     <div class="seg" role="group" aria-label="Zaman aralığı">${SP_RANGES.map(([k]) => `<button type="button" data-sprange="${k}" aria-pressed="${spRange === k}">${k.replace('A', ' ay').replace('Y', ' yıl')}</button>`).join('')}</div></div>
-    <div id="spLine" class="sp-line"><p class="muted">Yükleniyor…</p></div></section>
+    <div id="spLine" class="sp-line">${skelBlock(200)}</div></section>
   ${karneHtml(s)}
   <p class="sp-foot muted">Karne, son kapanış verilerinden otomatik üretilir. ${DISCLAIMER} Görünümü <a href="#/aktar">⚙ Ayarlar</a>'dan değiştirebilirsiniz.</p></div>`;
   drawLine(t);
@@ -272,7 +272,7 @@ const HOW = `<b>Alım sinyali</b>: Bir hisse, stratejinin önceden belirlenmiş 
 export async function renderSignalsSimple() {
   destroyCharts();
   document.title = 'Sinyaller · Tahta';
-  view.innerHTML = '<p class="empty">Yükleniyor…</p>';
+  view.innerHTML = skelPage();
   let S;
   try { S = await loadSignals(); } catch { view.innerHTML = '<p class="empty">Sinyal verisi henüz yok; bir sonraki güncellemede oluşacak.</p>'; return; }
   if (!location.hash.startsWith('#/sinyal')) return;
