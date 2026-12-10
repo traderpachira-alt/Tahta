@@ -58,6 +58,14 @@ Tarayıcıda çalışır, telefonda ana ekrana eklenince uygulama gibi açılır
   GitHub Gist'inde tutulur; erişim anahtarı (yalnızca `gist` yetkisi) sadece cihazın tarayıcısında saklanır.
   Açılışta, uygulamaya dönünce ve değişiklikten sonra eşitlenir; iki cihaz habersiz değiştirirse sorulur.
   Site bağlantısı paylaşılabilir: başkaları kendi (boş) portföyünü görür.
+- **Görünüm profilleri (`web/js/profile.js`, `simple.js`, `karne.js`):** aynı veri üç ayrıntı düzeyinde. **Sade**: düz dilli
+  anasayfa (piyasa havası, portföy, bugünün fırsatları, takip edilen hisseler, günün hareketleri, temettüler), hisse karnesi
+  (fiyat eğilimi, dalgalanma, değerleme, mali sağlık, temettü, alım sinyali; etiket + tek cümle + "Detayı gör"), sade Sinyaller
+  (açık sinyaller ₺ ve % ile, zarar kes; stratejilerin bu yılki 100.000 ₺ sonucu ve güven etiketi; piyasa çok zayıfken uyarı) ve
+  "Hisse bul" listeleri. **Yatırımcı**: anasayfa ve sinyaller sade, hisse sayfası ayrıntılı + üstte karne, tarama ayrıntılı.
+  **Trader**: önceki arayüzün aynısı. Bölümler Ayarlar'dan ayrıca seçilebilir; sade sayfalardaki "Detaylı görünüm" o oturum için
+  ayrıntılı sayfayı açar. Cihazda kayıt varsa Trader'da açılır; ilk ziyarette anasayfada profil sorulur. Seçilen profil Gist
+  senkronizasyonuyla taşınır. Testler: `tests/profile.test.mjs`.
 - **Anasayfa (`#/`, `web/js/home.js`):** son kapanışın özeti; yalnızca mevcut veriden türetilir. BIST 100 ve son 3 ay çizgisi,
   Piyasa Nabzı (dokununca genişlik ayrıntısı), yükselen / düşen / tavan / taban sayısı, döviz-altın-bitcoin; portföy ve izleme
   listesi özeti; açık sinyaller, son kapanışta oluşan sinyaller, son 60 günün sonucu; 20 mn ₺ üstü hacimli hisselerde günün en

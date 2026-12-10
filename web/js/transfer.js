@@ -2,6 +2,7 @@ import { destroyCharts } from './detail.js';
 import { view } from './dom.js';
 import { normalize } from './backup.js';
 import { state, ui } from './store.js';
+import { profilePanelHtml } from './simple.js';
 import { syncPanelHtml } from './sync.js';
 import { esc, fmt } from './util.js';
 
@@ -30,6 +31,7 @@ export function renderTransfer(incoming) {
   }
   view.innerHTML = `
   <section class="dhead"><div><h1>Ayarlar ve yedek</h1><p class="sub">Portföyünüz, izleme listeniz ve kayıtlı taramalarınız yalnızca bu cihazda saklanır. Kaybolmaması için yedekleyin ya da başka bir cihaza taşıyın.</p></div></section>
+  ${profilePanelHtml()}
   ${backupPanelHtml()}
   ${syncPanelHtml()}
   <h2 class="sechead">Başka bir cihaza tek seferlik taşıma</h2>

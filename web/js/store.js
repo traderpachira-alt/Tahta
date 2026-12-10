@@ -2,6 +2,8 @@
    Durum (tarayıcıda saklanır)
    ============================================================ */
 export const KEY = 'tahta:v1';
+// Bu cihazda daha önce kayıt yoksa ilk ziyaret (görünüm profili sorusu için)
+export const FRESH = (() => { try { return localStorage.getItem(KEY) == null; } catch { return false; } })();
 export const state = Object.assign({
   view: 'fiyat', sort: { key: 'turnover', dir: -1 }, preset: 'all', sectors: [], index: '', markets: [], hideTedbir: false, filters: [], watch: [], saved: [],
   compare: ['XU100'], portfolio: [],
@@ -31,4 +33,5 @@ export const ui = {
   txForm: null,      // portföy: alım-satım formu {pid, type, date, qty, price, fee, flow}
   pfDelArmed: null,  // iki dokunuşla silme: pozisyon ya da işlem kimliği
   backup: null,      // Aktar: yüklenen yedek {file, data, armed} ya da sonuç mesajı {done|err}
+  tmpMode: {},       // görünüm profili: bu oturumda geçici olarak değiştirilen bölümler {hisse: 'detay', …}
 };

@@ -1,5 +1,6 @@
 import { destroyCharts } from './detail.js';
 import { view } from './dom.js';
+import { backToSimpleBtn } from './profile.js';
 import { persist, state } from './store.js';
 import { setupFacts, setupSvg } from './setupviz.js';
 import { renderArchive } from './archive.js';
@@ -401,7 +402,7 @@ export async function renderSignals() {
   }
   view.innerHTML = `
   <section class="dhead"><div><h1>Sinyaller</h1>
-    <p class="sub">${u ? `${esc(u.name)}${testChip(u)}: ${esc(u.summary || '')}` : `${S.strategies.length} strateji · aynı motorla test edilir; bir stratejiyi seçerek yalnızca onun sinyallerini görün`}</p></div><a class="btn dhead-act" href="#/sinyal/arsiv" title="Stratejilerin geçmiş bütün işlemleri, filtrelenebilir">İşlem arşivi</a></section>
+    <p class="sub">${u ? `${esc(u.name)}${testChip(u)}: ${esc(u.summary || '')}` : `${S.strategies.length} strateji · aynı motorla test edilir; bir stratejiyi seçerek yalnızca onun sinyallerini görün`}</p></div>${backToSimpleBtn('sinyal')}<a class="btn dhead-act" href="#/sinyal/arsiv" title="Stratejilerin geçmiş bütün işlemleri, filtrelenebilir">İşlem arşivi</a></section>
   ${S.strategies.length > 1 || Object.keys(S.groups || {}).length ? stratBar(S, nAct) : ''}
   <div class="presets tiers" role="group" aria-label="Endeks"><span class="lbl">Endeks</span>
     ${S.tierSets.map(n => `<button type="button" data-sigt="${esc(n)}" aria-pressed="${tierSel === n}">${esc(n)} <span class="n">${S.active.filter(a => TIER_OF[n].includes(a.idx) && (!u || a.k === u.id)).length}</span></button>`).join('')}

@@ -2,6 +2,7 @@ import { DATA } from './data.js';
 import { destroyCharts } from './detail.js';
 import { view } from './dom.js';
 import { FIELDS, MKT_NAME, OPS, PRESETS, PRESET_GROUPS, TEXTCOLS, TIER_RANK, VIEWS, tierRank, val } from './fields.js';
+import { backToSimpleBtn } from './profile.js';
 import { listOf, persist, state, ui } from './store.js';
 import { tedbirIcon } from './tedbir.js';
 import { F1, cls, esc, fmt, info, ok } from './util.js';
@@ -313,7 +314,7 @@ export function renderScreener() {
   const preset = PRESETS.find(p => p.id === state.preset);
 
   view.innerHTML = `
-  <section class="dhead scrhead"><div><h1>Tarama</h1></div></section>
+  <section class="dhead scrhead"><div><h1>Tarama</h1></div>${backToSimpleBtn('tarama')}</section>
   <section class="toolbar${ui.fOpen ? ' fopen' : ''}">
     ${presetBar(counts)}
     <div class="controls">

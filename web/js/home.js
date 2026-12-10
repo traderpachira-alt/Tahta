@@ -5,6 +5,8 @@ import { ASSETS, pfRows } from './pfcore.js';
 import { PRESETS } from './fields.js';
 import { breadthHtml, introHtml, pulseTone } from './screener.js';
 import { loadSignals } from './signals.js';
+import { backToSimpleBtn } from './profile.js';
+import { profileNoticeHtml } from './simple.js';
 import { state, ui } from './store.js';
 import { F0, F1, F2, TREND, cls, esc, fmt, ok } from './util.js';
 
@@ -16,7 +18,7 @@ const LIQ = 20e6;   // günün hareketlerinde dikkate alınan en düşük 20 gü
 const LIMIT = 0.095; // tavan / taban yaklaşığı (BIST fiyat sınırı %10)
 const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-const longDate = iso => { const d = new Date(iso + 'T12:00:00'); return `${d.getDate()} ${MONTHS[d.getMonth()]} ${DAYS[d.getDay()]}`; };
+export const longDate = iso => { const d = new Date(iso + 'T12:00:00'); return `${d.getDate()} ${MONTHS[d.getMonth()]} ${DAYS[d.getDay()]}`; };
 const pctB = x => `<b class="num ${cls(x)}">${fmt.pct(x)}</b>`;
 const link = (t, inner, extra = '') => `<a class="hrow" href="#/h/${esc(t)}"${extra}>${inner}</a>`;
 const median = a => { const v = a.filter(ok).sort((x, y) => x - y); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
@@ -234,7 +236,7 @@ function moversHtml() {
 }
 
 /* Takvim: 14 gün içindeki temettüler */
-function calendarHtml() {
+export function calendarHtml() {
   const lim = new Date(new Date(DATA.lastDate) * 1 + 14 * 864e5).toISOString().slice(0, 10);
   const div = DATA.stocks.filter(s => s.nextDivDate && s.nextDivDate >= DATA.lastDate && s.nextDivDate <= lim).sort((a, b) => a.nextDivDate.localeCompare(b.nextDivDate));
   if (!div.length) return '';
@@ -261,7 +263,8 @@ export function renderHome() {
   document.title = 'Tahta';
   const d = DATA.lastDate;
   view.innerHTML = `
-  <section class="dhead hhead1"><div><h1>${longDate(d)}</h1><p class="sub">Son kapanışın özeti · fiyatlar yaklaşık 15 dk gecikmeli</p></div></section>
+  <section class="dhead hhead1"><div><h1>${longDate(d)}</h1><p class="sub">Son kapanışın özeti · fiyatlar yaklaşık 15 dk gecikmeli</p></div>${backToSimpleBtn('ana')}</section>
+  ${profileNoticeHtml()}
   ${state.introDone ? '' : introHtml()}
   ${marketHtml()}
   ${personalHtml()}

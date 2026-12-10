@@ -11,6 +11,8 @@ import { sync, syncConnect, syncDisconnect, syncNow, syncOn } from './sync.js';
 import { backupJson, backupName, mergeData, parseBackup, replaceData } from './backup.js';
 import { renderGuide } from './guide.js';
 import { renderHome } from './home.js';
+import { isSimple } from './profile.js';
+import { renderHomeSimple, renderScreenerSimple, renderSignalsSimple, renderStockSimple } from './simple.js';
 import { renderSignals } from './signals.js';
 import { parseCode, renderTransfer } from './transfer.js';
 
@@ -225,6 +227,7 @@ view.addEventListener('click', e => {
     state.dtab = d.dtab; persist();
     view.querySelectorAll('[data-dtab]').forEach(x => x.setAttribute('aria-selected', x.dataset.dtab === d.dtab));
     view.querySelectorAll('.dpane').forEach(x => { x.hidden = x.dataset.pane !== d.dtab; });
+    if (b.classList.contains('kgo')) view.querySelector('.dtabs')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); // karneden ayrıntıya
     return;
   }
   if (d.tg) {
@@ -403,13 +406,15 @@ export function route() {
   const section = m ? 'hisse' : h.startsWith('#/karsilastir') ? 'karsilastir' : h.startsWith('#/aktar') ? 'aktar' : h.startsWith('#/portfoy') ? 'portfoy' : h.startsWith('#/rehber') ? 'rehber' : h.startsWith('#/sinyal') ? 'sinyal' : h.startsWith('#/tarama') ? 'tarama' : 'ana';
   if (section !== 'hisse') prevHash = h || '#/';
   document.querySelectorAll('[data-nav]').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === section));
-  if (m) renderDetail(m[1].toUpperCase());
+  // Görünüm profili: bölüm sade ise düz dilli sayfa (endeks sayfası her zaman ayrıntılı)
+  if (m) (isSimple('hisse') && m[1].toUpperCase() !== 'XU100' ? renderStockSimple : renderDetail)(m[1].toUpperCase());
   else if (section === 'karsilastir') renderCompare();
   else if (section === 'aktar') renderTransfer(h.startsWith('#/aktar/') ? h.slice(8) : null);
   else if (section === 'portfoy') renderPortfolio();
   else if (section === 'rehber') renderGuide();
-  else if (section === 'sinyal') renderSignals();
-  else if (section === 'ana') renderHome();
+  else if (section === 'sinyal') (isSimple('sinyal') && !h.startsWith('#/sinyal/arsiv') ? renderSignalsSimple : renderSignals)();
+  else if (section === 'ana') (isSimple('ana') ? renderHomeSimple : renderHome)();
+  else if (isSimple('tarama')) renderScreenerSimple();
   else {
     renderScreener();
     const tw = view.querySelector('.tablewrap');

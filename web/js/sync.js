@@ -17,7 +17,8 @@ export const saveSyncCfg = () => { try { localStorage.setItem(SYNC_KEY, JSON.str
 export let sync = { state: syncCfg.token ? 'idle' : 'off', msg: '', remote: null };
 export let syncTimer = null, syncBusy = false;
 export const syncOn = () => !!(syncCfg.token && syncCfg.gistId);
-export const syncedData = () => ({ watch: state.watch, saved: state.saved, compare: state.compare, portfolio: state.portfolio });
+// Görünüm profili yalnızca seçildiyse taşınır (eski kayıtların imzası değişmesin, cihazlar arasında gereksiz çakışma olmasın)
+export const syncedData = () => ({ watch: state.watch, saved: state.saved, compare: state.compare, portfolio: state.portfolio, ...(state.prefs?.asked ? { prefs: state.prefs } : {}) });
 export const syncSig = () => JSON.stringify(syncedData());
 export const localEmpty = () => !state.portfolio.length && !state.watch.length && !state.saved.length;
 export const deviceName = () => { const u = navigator.userAgent; return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : /Linux/.test(u) ? 'Linux' : 'Cihaz'; };
@@ -52,6 +53,7 @@ export function applyRemote(remote) {
   state.saved = Array.isArray(d.saved) ? d.saved.filter(x => x && x.name) : [];
   state.compare = Array.isArray(d.compare) ? d.compare : ['XU100'];
   state.portfolio = migratePortfolio(d.portfolio);
+  if (d.prefs && typeof d.prefs.profile === 'string' && d.prefs.asked) state.prefs = d.prefs; // buluttaki profil seçimi (yoksa cihazdaki kalır)
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* yok say */ }
   syncCfg.sig = syncSig(); syncCfg.remoteAt = remote.updatedAt; syncCfg.lastSync = new Date().toISOString(); saveSyncCfg();
   ui.pfForm = null; ui.txForm = null;

@@ -6,6 +6,8 @@ import { BY, DATA, DIV_Y, HIST, MEDIANS, loadHist } from './data.js';
 import { $, view } from './dom.js';
 import { FIELDS, ICHI, SR_STRONG, ST, tierChip } from './fields.js';
 import { colsFor, sorted, tableHtml } from './screener.js';
+import { karneHtml } from './karne.js';
+import { backToSimpleBtn, profile } from './profile.js';
 import { state } from './store.js';
 import { tedbirIcon } from './tedbir.js';
 import { F1, F2, F4, TREND, cls, esc, fmt, info, ok } from './util.js';
@@ -114,7 +116,7 @@ export async function renderDetail(t) {
       <p class="sub">${isIdx ? '' : tierChip(s, true) + ' '}${esc(s.name || '')}${s.sector ? ' · ' + esc(s.sector) : ''}${s.industry ? ' · ' + esc(s.industry) : ''}</p>
     </div>
     <div class="px"><span class="price">${fmt.price(s.last)}${isIdx ? '' : ' ₺'}</span><span class="chg ${cls(s.chg1d)}">${fmt.pct(s.chg1d)}</span><span class="date">${fmt.date(s.date)} kapanış</span></div>
-    ${isIdx ? '' : `<div class="row"><button type="button" class="btn" data-cmpadd="${t}">${state.compare.includes(t) ? '⇆ Karşılaştırmada' : '⇆ Karşılaştır'}</button><button type="button" class="btn" data-pfaddsym="${t}">+ Portföye ekle${state.portfolio.some(p => p.sym === t) ? ' <span class="chip up">var</span>' : ''}</button></div>`}
+    ${isIdx ? '' : `<div class="row"><button type="button" class="btn" data-cmpadd="${t}">${state.compare.includes(t) ? '⇆ Karşılaştırmada' : '⇆ Karşılaştır'}</button><button type="button" class="btn" data-pfaddsym="${t}">+ Portföye ekle${state.portfolio.some(p => p.sym === t) ? ' <span class="chip up">var</span>' : ''}</button>${backToSimpleBtn('hisse')}</div>`}
   </section>
 
   <div class="chartwrap" id="chartWrap">
@@ -151,6 +153,7 @@ export async function renderDetail(t) {
 
   ${s.rot ? `<p class="note-ok sigline">Portföy stratejisi: <b>${esc(s.rot.n)}</b> · ${s.rot.rank}. sırada, ${fmt.date(s.rot.since)} dengelemesinden beri portföyde · <a href="#/sinyal">Sinyaller</a></p>` : ''}
   ${sigBox(t, s.sig || [])}
+  ${!isIdx && profile() === 'yatirimci' ? karneHtml(s, true) : ''}
   ${tabs.length > 1 ? `<nav class="dtabs" role="tablist" aria-label="Hisse bölümleri">${tabs.map(([k, l]) => `<button type="button" role="tab" data-dtab="${k}" aria-selected="${k === tab}">${l}</button>`).join('')}</nav>` : ''}
   <div class="dpane" data-pane="genel"${tab === 'genel' ? '' : ' hidden'}>
   <div class="panels two">
