@@ -1,4 +1,6 @@
 import { DIV_Y, MEDIANS } from './data.js';
+import { isAsset, pfCalc } from './pfcore.js';
+import { state } from './store.js';
 import { F1, esc, fmt, ok, pctF } from './util.js';
 
 /* ============================================================
@@ -74,9 +76,20 @@ export function karneRows(s) {
 }
 
 /* compact: Yatırımcı profilinde ayrıntılı sayfanın üstünde (Detay düğmesi o sekmeyi açar) */
+// Hisse portföydeyse: adet, maliyet ve kâr/zarar (birden çok kategorideki aynı hisse toplanır)
+export function posRow(s) {
+  const cs = state.portfolio.filter(p => p.sym === s.t && !isAsset(p)).map(p => pfCalc(p)).filter(c => c.qty > 0);
+  if (!cs.length || !ok(s.last)) return null;
+  const qty = cs.reduce((a, c) => a + c.qty, 0), cost = cs.reduce((a, c) => a + c.cost, 0), value = qty * s.last, pl = value - cost;
+  const sgn = pl > 0 ? '+' : pl < 0 ? '−' : '';
+  return ['Sizin pozisyonunuz', pl > 0 ? 'Kârda' : pl < 0 ? 'Zararda' : 'Başa baş', pl > 0 ? 'pos' : pl < 0 ? 'neg' : 'neu',
+    `${fmt.num(qty).replace(/,0$/, '')} hisse, ortalama maliyet ${tl(cost / qty)}. Bugünkü değeri ${fmt.big(value)} ₺: <b>${sgn}${fmt.big(Math.abs(pl))} ₺ (${pctS(cost ? pl / cost : null)})</b>.`];
+}
 export function karneHtml(s, compact = false) {
-  const rows = karneRows(s);
+  const rows = karneRows(s), pos = posRow(s);
   return `<section class="panel karne${compact ? ' compact' : ''}"><h2>Hisse karnesi <span class="muted" style="font-weight:400;text-transform:none;letter-spacing:0">· tek bakışta</span></h2>
+    ${pos ? `<div class="krow ${pos[2]} kpos"><div class="khead"><span class="kname">${pos[0]}</span><span class="klabel">${pos[1]}</span></div>
+      <p>${pos[3]}</p><a class="linkbtn kgo" href="#/portfoy">Portföy →</a></div>` : ''}
     ${rows.map(([n, l, tone, txt, tab]) => `<div class="krow ${tone}"><div class="khead"><span class="kname">${n}</span><span class="klabel">${esc(l)}</span></div>
       <p>${txt}</p>${compact ? `<button type="button" class="linkbtn kgo" data-dtab="${tab}">Ayrıntı ↓</button>` : `<button type="button" class="linkbtn kgo" data-kdetay="${tab}">Detayı gör →</button>`}</div>`).join('')}
   </section>`;

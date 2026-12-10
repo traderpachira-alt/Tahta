@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { setData } from '../web/js/data.js';
 import { state, ui } from '../web/js/store.js';
 import { isSimple, modeOf, profile, profileAsked, setModule, setProfile, setTemp } from '../web/js/profile.js';
-import { karneRows, sfx } from '../web/js/karne.js';
+import { karneRows, posRow, sfx } from '../web/js/karne.js';
 
 beforeEach(() => { delete state.prefs; ui.tmpMode = {}; });
 
@@ -67,4 +67,20 @@ test('karne etiketleri mevcut alanlardan', () => {
   assert.match(bank['Mali sağlık'][2], /Banka/);
   assert.deepEqual(bank['Temettü'].slice(0, 2), ['Ödemiyor', 'off']);
   assert.deepEqual(bank['Alım sinyali'].slice(0, 2), ['Yok', 'off']);
+});
+
+test('karnede pozisyon satırı: portföydeki adet ve kâr/zarar toplanır', () => {
+  const s = { t: 'THYAO', last: 300 };
+  const keep = state.portfolio;
+  state.portfolio = [];
+  assert.equal(posRow(s), null);
+  state.portfolio = [
+    { id: 'a', cat: 'trend', sym: 'THYAO', txs: [{ id: 'x', type: 'buy', date: '2025-01-01', qty: 100, price: 250, fee: 0 }] },
+    { id: 'b', cat: 'temettu', sym: 'THYAO', txs: [{ id: 'y', type: 'buy', date: '2025-02-01', qty: 50, price: 280, fee: 0 }, { id: 'z', type: 'sell', date: '2025-03-01', qty: 50, price: 290, fee: 0 }] },
+  ];
+  const r = posRow(s);
+  assert.equal(r[1], 'Kârda'); assert.equal(r[2], 'pos');
+  assert.match(r[3], /100 hisse, ortalama maliyet 250,00 ₺/);
+  assert.match(r[3], /\+5\.000 ₺ \(\+%20,0\)/);
+  state.portfolio = keep;
 });
