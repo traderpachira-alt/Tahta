@@ -1122,6 +1122,16 @@ def make_sample(symbols: list[str]):
 # ----------------------------------------------------------------------------
 # Çıktı
 # ----------------------------------------------------------------------------
+# Açılışta indirilen özeti küçültmek için hisse kayıtlarından boş (None) değerler ve sitede kullanılmayan alanlar atılır;
+# site eksik alanı boş sayar (x == null). Arşivdeki günlük özet (archive.OZET_COLS) bu alanları kullanmaz.
+SUMMARY_UNUSED = ("netDebt", "stochD")
+
+
+def slim_summary(summary):
+    summary["stocks"] = [{k: v for k, v in s.items() if v is not None and k not in SUMMARY_UNUSED} for s in summary["stocks"]]
+    return summary
+
+
 def clean(x):
     if isinstance(x, dict):
         return {k: clean(v) for k, v in x.items() if not k.startswith("_")}
@@ -1346,7 +1356,7 @@ def main():
     if not args.sample:
         write_stable_history(out)
     (out / "data" / "summary.json").write_text(
-        json.dumps(clean(summary), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        json.dumps(slim_summary(clean(summary)), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Tamam: {out / 'data'} ({time.time() - t0:.0f} sn)", flush=True)
 
 
