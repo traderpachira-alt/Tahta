@@ -151,7 +151,7 @@ hisse filtreleri; özet, strateji kırılımı, CSV indirme. Hisse koduna gelinc
 **Pasif stratejiler** (`strategies.PASSIVE`; kod ve testler yerinde, sinyal üretmez, sitede görünmez, araştırmada
 `signals.run(prices, tiers, PASSIVE[id])` ile çalıştırılabilir; yeniden açmak için `REGISTRY`'ye taşınır):
 
-- Rise Baby (`risebaby.py`): kapanış SMA200 üstündeyken 10 günlük getirinin ilk kez +%25'i aştığı gün; tavanda kapanırsa
+- Hızlı Yükseliş Devamı (`fastrise.py`, eski adı Rise Baby): kapanış SMA200 üstündeyken 10 günlük getirinin ilk kez +%25'i aştığı gün; tavanda kapanırsa
   tavanda kapanmadığı ilk günün kapanışında giriş (3 gün tavan → iptal); stop 2,5 ATR, kanal çıkışı, %0,5 risk. Pasif nedeni:
   sonuç birkaç büyük işleme bağlı (2026'da en iyi ve en kötü %5 hariç ortalama −0,34R).
 - SMA200 Retest (`sma200rt.py`): yükseliş trendinde SMA200'e geri çekilip dönüş; stop testin dibi − 0,5 ATR, takip stopu. Pasif

@@ -1,4 +1,4 @@
-"""Rise Baby (hızlı yükseliş devamı): SMA200 üstündeki bir hissenin 10 günde %25'ten fazla yükseldiği ilk gün momentuma
+"""Hızlı Yükseliş Devamı (eski adı Rise Baby; ad artık çekiç + onay stratejisinin): SMA200 üstündeki bir hissenin 10 günde %25'ten fazla yükseldiği ilk gün momentuma
 binilir. Ralliler çoğu zaman sessiz başlar ve zamanla hızlanır; başlangıçta ayırt edilemeyen hareketin kendini gösterdikten
 sonraki kısmı alınır.
 
@@ -17,7 +17,7 @@ import pandas as pd
 
 from . import donchian as _dc
 
-ID = "risebaby"
+ID = "fastrise"
 TIMEFRAMES = ("1D",)
 VARIANTS = {"chan": "Kanal çıkışı (10 günlük dip)", "t20": "20 gün tut (20. gün kapanışı)", "trail": "Takip eden stop (+1R sonrası 1R)",
             "3": "Sabit hedef 3R"}
@@ -35,7 +35,7 @@ COST = 0.002          # motorla aynı (signals.COST)
 ACCOUNT_RISK = 0.005  # sinyaller aynı günlere yığılır; %0,5 ile düşüş yaklaşık yarıya iner
 
 META = {
-    "name": "Rise Baby",
+    "name": "Hızlı Yükseliş Devamı",
     "short": "10 günde +%25 yükselen trenddeki hisseye momentumla binmek",
     "group": "trend",
     "status": "passive",

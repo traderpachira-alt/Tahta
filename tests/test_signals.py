@@ -242,7 +242,7 @@ class RegistryTest(unittest.TestCase):
     def test_passive_not_registered(self):
         # pasif stratejiler motorun ve sitenin listesinde yok, ama modülleri araştırma için duruyor
         self.assertFalse(set(PASSIVE) & set(REGISTRY))
-        self.assertEqual(set(PASSIVE), {"sma200rt", "risebaby", "vwaprc"})
+        self.assertEqual(set(PASSIVE), {"sma200rt", "fastrise", "vwaprc"})
 
     def test_each_strategy_runs(self):
         prices = {"AAA": with_star(base(300), 200), "BBB": base(300)}
@@ -636,8 +636,8 @@ class ReentryTest(unittest.TestCase):
 
 
 class RiseBabyTest(unittest.TestCase):
-    """Rise Baby: SMA200 üstünde 10 günde ≥ %25 ilk gün; tavan günü beklenir, 3 gün tavan → iptal; geleceğe bakmama."""
-    from strategies import risebaby as RB
+    """Hızlı Yükseliş Devamı: SMA200 üstünde 10 günde ≥ %25 ilk gün; tavan günü beklenir, 3 gün tavan → iptal; geleceğe bakmama."""
+    from strategies import fastrise as RB
 
     def series(self, locks=0):
         c = list(100 + np.arange(230) * 0.05)                       # yavaş yükseliş: SMA200 üstü

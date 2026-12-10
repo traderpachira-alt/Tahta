@@ -16,7 +16,7 @@ Strateji haritası (ne yakalıyor · süre · ortam · çıkış):
                (Donchian'la sık örtüşür; örtüşmeyen sinyaller de rastgeleden iyiydi)
   msbrk        düşüş yapısından (LL + LH) sonra daralan bölgenin (LH + HL) yukarı kırılımı, salınım ölçekleri k = 4…7 ·
                ~3–4 hafta · düşüş sonrası · kanal çıkışı (dipten dönüş; Squeeze Break ile örtüşmesi çok az)
-  risebaby     SMA200 üstünde 10 günde +%25 yükselen hisseye momentumla binmek (sessiz başlayıp hızlanan ralliler) · ~3–4 hafta ·
+  fastrise     SMA200 üstünde 10 günde +%25 yükselen hisseye momentumla binmek (sessiz başlayıp hızlanan ralliler) · ~3–4 hafta ·
                yükseliş trendi · kanal çıkışı; tavanda kapanan sinyal günü beklenir, 3 gün tavan → iptal
   sma200rt     trendde 200 günlük ortalamaya derin geri çekilme ve dönüş · ~2 hafta · yükseliş trendi · +1R sonrası takip stopu
   vwaprc       sert düşüş (tepeden ≥%30) sonrası tepeden çapalı VWAP'ın ilk geri alınışı (toparlanma teyidi) · ~4 hafta ·
@@ -38,7 +38,7 @@ Strateji haritası (ne yakalıyor · süre · ortam · çıkış):
   - piyasa yapısıyla sıkışma (HH-HL sonrası LH-HL): yükselişteki daralmanın kırılımı rastgeleden iyi değildi (Donchian'la
     örtüşüyor); düşüşteki daralmanın kırılımı tek ölçekte (k = 5) iyi ama ayara hassastı → 4–7 ölçek birleşimi (msbrk)
   - kaçan rallilerin başlangıcı: yalnızca %16'sı ateşleme günüyle (≥ %5 + ≥ 2 kat hacim) başlıyor; çoğu sessiz başlıyor ve
-    hızlanıyor → hareket kendini gösterdikten sonra binmek (risebaby). "Sessiz toparlanma" (düzgün, oynaklığı düşük yükseliş)
+    hızlanıyor → hareket kendini gösterdikten sonra binmek (fastrise). "Sessiz toparlanma" (düzgün, oynaklığı düşük yükseliş)
     rastgeleden iyiydi ama kaçan rallileri yakalamadı (%1–3); bekletiliyor
   - haftalık boşluk (dolmayan): 2022–24 güçlü, 2025–26 çalışmadı; aylık boşluk güçlü ama çok seyrek (izlemede)
   - piyasa geneli dip (SMA50 üstündeki hisse oranı): 4 yılda 3–17 sinyal, rastgeleden belirgin iyi değil; strateji değil,
@@ -75,7 +75,7 @@ Arayüz (modül düzeyinde):
                       3 ATR); kayıtta info.re = 1
   baseline_ok(F, t)   rastgele giriş kıyasında hangi mumların kullanılacağı (ör. yalnızca yükseliş trendindekiler)
 """
-from . import divrun, donchian, fvgpb, morningstar, msbrk, risebaby, rsrot, sma200rt, sqzbrk, vwaprc
+from . import divrun, donchian, fastrise, fvgpb, morningstar, msbrk, rsrot, sma200rt, sqzbrk, vwaprc
 
 # Gruplar: sinyal sayfasında stratejiler bu başlıklar altında toplanır (tarama sayfasındaki hazır taramalar gibi)
 GROUPS = {"formasyon": "Mum formasyonları", "trend": "Trend takip", "kirilim": "Kırılım", "donus": "Ortalamaya dönüş", "dip": "Dipten dönüş", "olay": "Takvim / olay", "portfoy": "Portföy"}
@@ -85,9 +85,9 @@ REGISTRY = {m.ID: m for m in (morningstar, donchian, sqzbrk, fvgpb, msbrk, divru
 # kullanılabilir (ör. signals.run(prices, tiers, PASSIVE["vwaprc"])). Yeniden açmak için REGISTRY'ye taşıyın.
 #   sma200rt  SMA200 Retest  2026'da zarar (−0,08R/işlem, nakitle sınırlı hesap 100 bin → 74 bin); büyük kazanç kuyruğu yok,
 #             denenen piyasa filtreleri 2022–25'i bozuyordu
-#   risebaby  Rise Baby      sonuç birkaç büyük işleme bağlı: 2026'da en iyi ve en kötü %5 hariç ortalama −0,34R
+#   fastrise  Hızlı Yükseliş Devamı (eski adı Rise Baby)  sonuç birkaç büyük işleme bağlı: 2026'da en iyi ve en kötü %5 hariç ortalama −0,34R
 #   vwaprc    VWAP Reclaim   4 yıllık kârın çoğu 11 işlemden; 2026'da en iyi 3 işlem hariç −6,6R
-PASSIVE = {m.ID: m for m in (sma200rt, risebaby, vwaprc)}
+PASSIVE = {m.ID: m for m in (sma200rt, fastrise, vwaprc)}
 ALL = {**REGISTRY, **PASSIVE}
 # Portföy stratejileri: giriş/stop yerine dönemsel olarak yenilenen bir portföy tutar; motoru kullanmaz, kendi run(prices,
 # tiers, idx) fonksiyonuyla aylık simülasyon yürütür (ör. göreli güç rotasyonu).
