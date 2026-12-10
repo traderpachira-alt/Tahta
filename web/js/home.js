@@ -8,7 +8,7 @@ import { loadSignals } from './signals.js';
 import { backToSimpleBtn } from './profile.js';
 import { profileNoticeHtml } from './simple.js';
 import { state, ui } from './store.js';
-import { F0, F1, F2, TREND, cls, esc, fmt, ok } from './util.js';
+import { DAYS, F0, F1, F2, MONTHS, TREND, cls, esc, fmt, median, ok, tlK } from './util.js';
 
 /* ============================================================
    Anasayfa: açılışta günün özeti — piyasa, kişisel (portföy, izleme listesi), sinyaller, günün hareketleri, sektörler, takvim
@@ -16,12 +16,9 @@ import { F0, F1, F2, TREND, cls, esc, fmt, ok } from './util.js';
    ============================================================ */
 const LIQ = 20e6;   // günün hareketlerinde dikkate alınan en düşük 20 günlük ortalama işlem hacmi (sinyallerdeki likidite filtresiyle aynı)
 const LIMIT = 0.095; // tavan / taban yaklaşığı (BIST fiyat sınırı %10)
-const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
-const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 export const longDate = iso => { const d = new Date(iso + 'T12:00:00'); return `${d.getDate()} ${MONTHS[d.getMonth()]} ${DAYS[d.getDay()]}`; };
 const pctB = x => `<b class="num ${cls(x)}">${fmt.pct(x)}</b>`;
 const link = (t, inner, extra = '') => `<a class="hrow" href="#/h/${esc(t)}"${extra}>${inner}</a>`;
-const median = a => { const v = a.filter(ok).sort((x, y) => x - y); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
 
 /* Piyasa: BIST 100, 3 aylık çizgi, piyasa nabzı, yükselen / düşen, döviz ve altın */
 function marketHtml() {
@@ -139,7 +136,6 @@ function eventsHtml() {
 /* Bu yılın sinyal karnesi: her strateji ayrı hesap, 1 Ocak'ta 100.000 ₺; aylara göre kırılım */
 const MON = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 let yearView = 'yil';
-const tlK = x => ok(x) ? fmt.price(x).replace(/,00$/, '') + ' ₺' : '—';
 const rF = x => !ok(x) ? '—' : (x > 0 ? '+' : '') + F1.format(x) + 'R';
 const pctC = x => ok(x) ? `<td class="${cls(x)}">${fmt.pct(x)}</td>` : '<td class="muted">—</td>';
 function yearHtml(Y) {

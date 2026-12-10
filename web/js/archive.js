@@ -2,7 +2,7 @@ import { loadHist, vopt, vurl } from './data.js';
 import { view } from './dom.js';
 import { bindPreview } from './signals.js';
 import { persist, state } from './store.js';
-import { F1, F2, cls, esc, fmt, ok, pctF, skelPage } from './util.js';
+import { cls, esc, fmt, ok, pctF, rFmt, skelPage } from './util.js';
 
 /* ============================================================
    İşlem arşivi: stratejilerin geriye dönük testte sonuçlanan bütün işlemleri (varsayılan çıkış), filtrelenebilir. Açık
@@ -19,7 +19,6 @@ const EXIT = {
   time: ['Süre doldu', 'warn'], cum: ['Son gün çıkışı', ''],
 };
 const R_TL = 1000;   // toplam sonucu TL'ye çevirmek için 1R = 1.000 ₺ (100.000 ₺ bakiyenin %1'i)
-const rFmt = x => (x > 0 ? '+' : '') + F2.format(x) + 'R';
 const pctFmt = x => pctF(x);
 const dshort = d => { if (!d) return '—'; const [day, time] = d.split(' '); return time ? `${fmt.date(day)} ${time}` : fmt.date(day); };
 const days = (a, b) => Math.round((new Date((b || '').slice(0, 10)) - new Date(a.slice(0, 10))) / 864e5);

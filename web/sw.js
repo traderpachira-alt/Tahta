@@ -2,7 +2,7 @@
 // beklemez; dosya değiştiyse yenisi önbelleğe yazılır ve sayfaya "yeni sürüm" uyarısı gönderilir (bir sonraki açılışta yeni sürüm).
 // Veri (data/): önce ağ (her açılışta en güncel), ağ yoksa ya da çok yavaşsa önbellek. İstekler tarayıcının HTTP önbelleğini
 // atlayıp sunucuya doğrulatılır (değişmediyse sunucu 304 döner, hızlıdır). Grafik kütüphanesi sabit sürümlü, önbellekten verilir.
-const VERSION = 'tahta-v64';
+const VERSION = 'tahta-v65';
 const SHELL = ['./', 'index.html', 'style.css', 'ind.js', 'manifest.webmanifest',
   'js/util.js', 'js/actions.js', 'js/dom.js', 'js/store.js', 'js/data.js', 'js/fields.js', 'js/tedbir.js', 'js/screener.js', 'js/detail.js', 'js/compare.js', 'js/transfer.js', 'js/backup.js', 'js/guide.js', 'js/quality.js', 'js/signals.js', 'js/setupviz.js', 'js/archive.js', 'js/home.js', 'js/dcf.js', 'js/valuation.js', 'js/pfcore.js', 'js/portfolio.js', 'js/sync.js', 'js/profile.js', 'js/karne.js', 'js/simple.js', 'js/search.js', 'js/terms.js', 'js/main.js',
   'vendor/lightweight-charts.standalone.production.js', 'icons/icon-192.png'];

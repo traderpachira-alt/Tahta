@@ -4,7 +4,7 @@ import { backToSimpleBtn } from './profile.js';
 import { persist, state } from './store.js';
 import { setupFacts, setupSvg } from './setupviz.js';
 import { renderArchive } from './archive.js';
-import { F0, F1, F2, cls, esc, fmt, info, ok, pctF, skelPage } from './util.js';
+import { F0, F1, F2, cls, esc, fmt, info, ok, pctF, prevBday, rFmt, sgnTl, skelPage } from './util.js';
 
 /* ============================================================
    Sinyaller: strateji modülleri (scripts/strategies/), açık sinyaller, hazırlanan kurulumlar, geriye dönük test
@@ -13,8 +13,6 @@ import { F0, F1, F2, cls, esc, fmt, info, ok, pctF, skelPage } from './util.js';
 let SIG = null, tfSel = '1D', cardOpen = false, sigTab = 'acik';
 // Tarih: günlük 'YYYY-MM-DD', 4 saatlik 'YYYY-MM-DD HH:MM'
 const dfmt = d => { if (!d) return '—'; const [day, time] = d.split(' '); return time ? `${fmt.date(day).slice(0, 5)} ${time}` : fmt.date(day); };
-// Hak kullanımdan önceki iş günü (temettü hakkı olan son gün)
-const prevBday = d => { const x = new Date(d + 'T12:00:00Z'); do x.setUTCDate(x.getUTCDate() - 1); while ([0, 6].includes(x.getUTCDay())); return x.toISOString().slice(0, 10); };
 const dm = d => fmt.date(d).slice(0, 5);
 const tk = a => `<td class="tk c-tk"><a class="code" href="#/h/${a.t}">${a.t}</a> ${tfChip(a.tf)}</td>`;
 /* Portföy stratejisi (ör. göreli güç rotasyonu): tablo satırı ve kendi sayfası */
@@ -114,10 +112,8 @@ export async function loadSignals() {
 }
 const TIER_OF = { 'BIST 30': ['30'], 'BIST 50': ['30', '50'], 'BIST 100': ['30', '50', '100'], 'BIST TÜM': ['30', '50', '100', 'TÜM'] };
 const IDX_LABEL = { 30: 'BIST 30', 50: 'BIST 50', 100: 'BIST 100', TÜM: 'BIST 100 dışı' };
-const rFmt = x => !ok(x) ? '—' : (x > 0 ? '+' : '') + F2.format(x) + 'R';
 // Kümülatif sonuç TL: 1R = 1.000 ₺ (ör. 100.000 ₺ bakiyenin %1'i); bileşik değil, tüm işlemlerin toplamı
 const R_TL = 1000;
-const tl = x => !ok(x) ? '—' : (x > 0 ? '+' : x < 0 ? '−' : '') + fmt.big(Math.abs(x)) + ' ₺';
 const pctFrom = (a, b) => ok(a) && ok(b) && b ? a / b - 1 : null;
 const STATUS = {
   open: ['Açık', '', 'Giriş sinyal günü kapanışında yapıldı; pozisyon sürüyor'],
@@ -199,7 +195,7 @@ function statsTable(S, u) {
       ${i === 0 ? `<td class="tk" rowspan="${vs.length}">${esc(name)}</td>` : ''}<td class="txt">${esc(u.variants[v])}${v === u.defaultV ? ' <small class="muted">(varsayılan)</small>' : ''}</td>
       <td>${st.n ?? 0}</td><td>${ok(st.win) ? '%' + Math.round(st.win * 100) : '—'}</td><td>${isNaN(+v) ? '—' : ok(st.tp) ? '%' + Math.round(st.tp * 100) : '—'}</td>
       <td class="${cls(st.avgR)}">${rFmt(st.avgR)}</td><td class="muted">${rFmt(st.randR)}</td>
-      <td class="${cls(st.sumR)}">${tl(ok(st.sumR) ? st.sumR * R_TL : null)}</td><td>${st.streak ?? '—'}</td>
+      <td class="${cls(st.sumR)}">${sgnTl(ok(st.sumR) ? st.sumR * R_TL : null)}</td><td>${st.streak ?? '—'}</td>
       ${acctCell(ac, S.account, ac ? missNote(ac) : '')}${acctCell(ac?.u, S.account, expNote(ac?.u))}</tr>`; }).join('')).join('')}
   </tbody></table></div>`;
 }
@@ -213,8 +209,8 @@ function yearsTable(S, u) {
     ${row('İşlem', st, d => `<td>${d.n}</td>`)}
     ${row('Kârlı', st, d => `<td>%${Math.round(d.win * 100)}</td>`)}
     ${row(`Ort. (${esc(u.variants[u.defaultV])})`, st, d => `<td class="${cls(d.avgR)}">${rFmt(d.avgR)}</td>`)}
-    ${row(`Toplam (${esc(u.variants[u.defaultV])})`, st, d => `<td class="${cls(d.sumR)}">${tl(d.sumR * R_TL)}</td>`)}
-    ${u.defaultV === '3' || !st3 ? '' : row('Toplam (sabit 3R)', st3, d => `<td class="${cls(d.sumR)}">${tl(d.sumR * R_TL)}</td>`)}
+    ${row(`Toplam (${esc(u.variants[u.defaultV])})`, st, d => `<td class="${cls(d.sumR)}">${sgnTl(d.sumR * R_TL)}</td>`)}
+    ${u.defaultV === '3' || !st3 ? '' : row('Toplam (sabit 3R)', st3, d => `<td class="${cls(d.sumR)}">${sgnTl(d.sumR * R_TL)}</td>`)}
   </tbody></table></div>`;
 }
 

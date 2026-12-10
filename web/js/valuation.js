@@ -1,5 +1,5 @@
 import { $ } from './dom.js';
-import { F1, F2, cls, esc, fmt, info, ok } from './util.js';
+import { F1, F2, cls, fmt, info, ok } from './util.js';
 
 /* ============================================================
    Değerleme özeti (hisse sayfası → Temel ve değerleme): değerleme skoru ve bileşenleri, kendi geçmişine göre bant,

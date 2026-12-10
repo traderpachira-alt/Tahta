@@ -1,6 +1,6 @@
 import { $ } from './dom.js';
 import { FIELDS } from './fields.js';
-import { F2, cls, esc, fmt, ok } from './util.js';
+import { F2, cls, esc, fmt, median, ok } from './util.js';
 
 export let DATA = null, BY = new Map(), MEDIANS = {}, DIV_Y = new Date().getFullYear(), FX = null;
 export const HIST = new Map();
@@ -77,12 +77,7 @@ export async function loadHist(t) {
   HIST.set(t, h);
   return h;
 }
-export function median(a) {
-  const v = a.filter(ok).sort((x, y) => x - y);
-  if (!v.length) return null;
-  const m = v.length >> 1;
-  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
-}
+export { median }; // eski içe aktarımlar için
 export function sectorMedians(stocks) {
   const by = {};
   for (const s of stocks) (by[s.sector || '—'] ||= []).push(s);

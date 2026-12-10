@@ -1,7 +1,7 @@
 import { DIV_Y, MEDIANS } from './data.js';
 import { isAsset, pfCalc } from './pfcore.js';
 import { state } from './store.js';
-import { F1, esc, fmt, ok, pctF } from './util.js';
+import { F1, MONTHS, esc, fmt, ok, pctF } from './util.js';
 
 /* ============================================================
    Hisse karnesi: bir hissenin durumu tek bakışta, düz dille (sayı yerine etiket, terim yok).
@@ -17,7 +17,6 @@ const POSS10 = ['', 'u', 'si', 'u', 'ı', 'si', 'ı', 'i', 'i', 'ı']; // on, yi
 // Sayıdan sonra iyelik eki (%36'sı, %10'u, %100'ü)
 export const sfx = n => { n = Math.abs(Math.round(n)); return n === 0 ? 'ı' : n % 10 ? POSS[n % 10] : n % 100 ? POSS10[(n / 10) % 10] : n % 1000 ? 'ü' : 'i'; };
 const LOC = ['ında', 'inde', 'sinde', 'ünde', 'ünde', 'inde', 'sında', 'sinde', 'inde', 'unda'];
-const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 export const dayMonth = iso => { const [y, m, d] = iso.slice(0, 10).split('-'); return `${+d} ${MONTHS[+m - 1]}${+y !== new Date().getFullYear() ? ' ' + y : ''}`; };
 
 /* Satırlar: [ad, etiket, ton (pos | neu | neg | off), cümle, ayrıntı sekmesi] */

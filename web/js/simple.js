@@ -12,7 +12,7 @@ import { MODULES, PROFILES, profile, profileAsked, setModule, setProfile, setTem
 import { loadSignals } from './signals.js';
 import { persist, state, ui } from './store.js';
 import { tedbirIcon } from './tedbir.js';
-import { cls, esc, fmt, info, ok, skelBlock, skelCards, skelPage } from './util.js';
+import { cls, esc, fmt, info, ok, prevBday, sgnTl, skelBlock, skelCards, skelPage, tlK } from './util.js';
 
 /* ============================================================
    Sade görünüm: Anasayfa, hisse karnesi, Sinyaller ve Tarama'nın düz dilli hâlleri
@@ -20,8 +20,6 @@ import { cls, esc, fmt, info, ok, skelBlock, skelCards, skelPage } from './util.
    Her sayfada "Detaylı görünüm" düğmesi ayrıntılı sayfayı açar (bu oturum için; kalıcı ayar Ayarlar'da).
    ============================================================ */
 const LIQ = 20e6; // günün hareketlerinde en düşük 20 günlük ortalama işlem hacmi
-const sgnTl = x => !ok(x) ? '—' : `${x > 0 ? '+' : x < 0 ? '−' : ''}${fmt.big(Math.abs(x))} ₺`;
-const tlK = x => ok(x) ? fmt.price(x).replace(/,00$/, '') + ' ₺' : '—';
 const DISCLAIMER = 'Geçmiş sonuçlar geleceği garanti etmez · yatırım tavsiyesi değildir.';
 // Stratejilerin düz dilde anlatımı (signals.json'daki kısa açıklamalar teknik terim içerir)
 const PLAIN = {
@@ -40,7 +38,6 @@ const TRUST = {
   fragile: ['Birkaç işleme bağlı', 'neg', 'Sonuç birkaç büyük işleme bağlı; temkinli yaklaşın'],
 };
 const EXIT = { stop: 'zarar kes', trail: 'kâr koruma', tp: 'hedef', chan: 'yükseliş bitti', cum: 'temettü öncesi satış', time: 'süre doldu' };
-const prevBday = d => { const x = new Date(d + 'T12:00:00Z'); do x.setUTCDate(x.getUTCDate() - 1); while ([0, 6].includes(x.getUTCDay())); return x.toISOString().slice(0, 10); };
 const whenTxt = d => d.startsWith(DATA.lastDate) ? `son kapanışta${d.includes(' ') && d.slice(11) !== '18:00' ? ` (${d.slice(11)})` : ''}` : `${dayMonth(d)}${d.includes(' ') ? ' ' + d.slice(11) : ''}`;
 const footHtml = m => `<p class="sp-foot muted">Sade görünüm · <button type="button" class="linkbtn" data-spmode="${m}:detay">Detaylı görünüm</button> · Görünümü <a href="#/aktar">⚙ Ayarlar</a>'dan değiştirebilirsiniz. ${DISCLAIMER}</p>`;
 

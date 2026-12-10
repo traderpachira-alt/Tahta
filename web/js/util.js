@@ -56,3 +56,21 @@ export const skelBlock = (h = 220) => `<div class="skel" role="status" aria-labe
 export const skelCards = (n = 3) => `<div class="skel skelcards" role="status" aria-label="Yükleniyor">${Array.from({ length: n }, () => `<span>${bars(3)}</span>`).join('')}</div>`;
 export const skelPage = () => `<div class="skel skelpage" role="status" aria-label="Yükleniyor"><i style="width:40%;height:26px"></i><i style="width:65%"></i>
   <div class="skelcards">${Array.from({ length: 3 }, () => `<span>${bars(3)}</span>`).join('')}</div><b style="height:260px"></b>${bars(4)}</div>`;
+
+/* ============================================================
+   Ortak yardımcılar: tarih, istatistik, ₺ ve R biçimleri
+   ============================================================ */
+export const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+export const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+// Bir önceki iş günü (hafta sonu atlanır): hak kullanımdan önceki gün = temettü hakkı olan son gün
+export const prevBday = d => { const x = new Date(d + 'T12:00:00Z'); do x.setUTCDate(x.getUTCDate() - 1); while ([0, 6].includes(x.getUTCDay())); return x.toISOString().slice(0, 10); };
+export function median(a) {
+  const v = a.filter(ok).sort((x, y) => x - y);
+  if (!v.length) return null;
+  const m = v.length >> 1;
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+}
+// İşaretli tutar (+1.250 ₺ / −830 ₺), kuruşsuz fiyat (125 ₺, 12,50 ₺), R (+1,25R)
+export const sgnTl = x => !ok(x) ? '—' : `${x > 0 ? '+' : x < 0 ? '−' : ''}${fmt.big(Math.abs(x))} ₺`;
+export const tlK = x => ok(x) ? fmt.price(x).replace(/,00$/, '') + ' ₺' : '—';
+export const rFmt = x => !ok(x) ? '—' : (x > 0 ? '+' : '') + F2.format(x) + 'R';
