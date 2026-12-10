@@ -1,4 +1,6 @@
 import { DATA } from './data.js';
+import { onClick } from './actions.js';
+import { route } from './main.js';
 import { destroyCharts } from './detail.js';
 import { view } from './dom.js';
 import { FIELDS, MKT_NAME, OPS, PRESETS, PRESET_GROUPS, TEXTCOLS, TIER_RANK, VIEWS, tierRank, val } from './fields.js';
@@ -347,3 +349,65 @@ export function renderScreener() {
   <div class="tablewrap scr">${rows.length ? tableHtml(rows, cols) : emptyHtml()}</div>`;
   fitTable(view.querySelector('.tablewrap.scr'));
 }
+
+/* ---------- Tıklama eylemleri (tarama) ---------- */
+onClick({
+  // İzleme listesi yıldızı (tarama ve hisse sayfası)
+  star: (t, b, e) => {
+    e.stopPropagation();
+    const i = state.watch.indexOf(t);
+    if (i >= 0) state.watch.splice(i, 1); else state.watch.push(t);
+    persist();
+    document.querySelectorAll(`[data-star="${t}"]`).forEach(x => x.setAttribute('aria-pressed', i < 0));
+    if (state.preset === 'watch' && location.hash.startsWith('#/tarama')) renderScreener();
+  },
+  pgroup: v => { ui.pgroup = ui.pgroup === v ? null : v; renderScreener(); },
+  '#ftoggle': (_, b) => { ui.fOpen = !ui.fOpen; b.setAttribute('aria-expanded', ui.fOpen); b.closest('.toolbar').classList.toggle('fopen', ui.fOpen); },
+  fclear: v => { clearFilter(v); persist(); renderScreener(); },
+  intro: v => {
+    if (v === 'done') { state.introDone = true; ui.introStep = 0; persist(); } else ui.introStep = (ui.introStep || 0) + (v === 'next' ? 1 : -1);
+    route();
+  },
+  preset: v => {
+    state.preset = v;
+    const p = PRESETS.find(x => x.id === v);
+    if (!p?.group) ui.pgroup = null;
+    if (p?.sort) state.sort = { key: p.sort[0], dir: p.sort[1] };
+    persist(); renderScreener();
+  },
+  view: v => { state.view = v; persist(); renderScreener(); },
+  sort: v => {
+    state.sort = state.sort.key === v ? { key: v, dir: -state.sort.dir } : { key: v, dir: ['t', '_sector', '_idx', '_nextDiv'].includes(v) ? 1 : -1 };
+    persist(); renderScreener();
+  },
+  mstoggle: (v, b) => {
+    const was = ui.msOpen === v;
+    closeMs();
+    if (was) return;
+    ui.msOpen = v;
+    const m = b.closest('.ms'), panel = m.querySelector('.ms-panel');
+    panel.hidden = false; b.setAttribute('aria-expanded', 'true'); fitPanel(panel);
+    m.querySelector('.ms-q')?.focus();
+  },
+  msclear: (v, b) => { state[v] = []; persist(); b.closest('.ms').querySelectorAll('input[type=checkbox]').forEach(c => { c.checked = false; }); refreshResults(); },
+  msclose: () => closeMs(),
+  colmove: (v, b, e) => {
+    e.preventDefault(); // label içindeki düğme: onay kutusunu değiştirmesin
+    const [k, dir] = v.split('|'), i = colsFor(state.view).indexOf(k);
+    moveCol(k, i + +dir); refreshCols();
+    view.querySelector(`.colpanel [data-colmove="${k}|${dir}"]:not([disabled])`)?.focus();
+  },
+  colsreset: () => { if (state.cols) delete state.cols[state.view]; persist(); renderScreener(); },
+  // Kayıtlı taramalar ve filtreler
+  '#saveBtn': () => { ui.savingOpen = true; renderScreener(); view.querySelector('#saveName')?.focus(); },
+  cancelsave: () => { ui.savingOpen = false; renderScreener(); },
+  load: v => {
+    const sv = state.saved[+v];
+    if (sv) Object.assign(state, { preset: sv.preset, index: sv.index, markets: listOf(sv, 'market'), sectors: listOf(sv, 'sector'), view: VIEWS[sv.view] ? sv.view : state.view,
+      sort: { ...sv.sort }, filters: sv.filters.map(f => ({ ...f })) });
+    persist(); renderScreener();
+  },
+  unsave: v => { state.saved.splice(+v, 1); persist(); renderScreener(); },
+  '#addFilter': () => { state.filters.push({ key: 'rsi', op: '<', value: '' }); persist(); renderScreener(); view.querySelector('.frow:last-child input')?.focus(); },
+  remove: v => { state.filters.splice(+v, 1); persist(); renderScreener(); },
+});

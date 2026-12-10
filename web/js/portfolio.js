@@ -1,10 +1,12 @@
 import { DATA, DIV_Y } from './data.js';
+import { onClick } from './actions.js';
 import { destroyCharts } from './detail.js';
 import { $, view } from './dom.js';
 import { FIELDS, SR_STRONG, ST } from './fields.js';
-import { ASSETS, ASSET_CATS, PF_CATS, WALLETS, assetName, cashBal, divReceived, divReceivedExt, exitSignals, isAsset, isAssetCat, isCash, isCoin, isCrypto, netInvested, num, numDec, pendingDivs, pfCalc, pfQuote, pfRows, qtyFmt, rateAt, signed, tl, todayIso, trNum, unitOf, wFmt, walletBal } from './pfcore.js';
-import { backToSimpleBtn } from './profile.js';
-import { state, ui } from './store.js';
+import { ASSET_CATS, assetName, ASSETS, CASH, cashBal, confirmDiv, divReceived, divReceivedExt, ensureCash, exitSignals, isAsset, isAssetCat, isCash, isCoin, isCrypto, netInvested, num, numDec, pendingDivs, PF_CATS, pfCalc, pfQuote, pfRows, qtyFmt, rateAt, removePosition, removeTx, signed, tl, todayIso, trNum, undoDiv, unitOf, walletBal, WALLETS, wFmt } from './pfcore.js';
+import { backToSimpleBtn, isSimple } from './profile.js';
+import { renderPortfolioSimple } from './simple.js';
+import { persist, state, ui } from './store.js';
 import { syncStatusHtml } from './sync.js';
 import { tedbirIcon } from './tedbir.js';
 import { F1, TREND, cls, esc, fmt, ok } from './util.js';
@@ -256,3 +258,74 @@ export function txOpen(type, pid) {
   const p = state.portfolio.find(x => x.id === pid);
   ui.txForm = { pid, type, date: todayIso(), qty: '', price: p ? (isCoin(p) ? usdPrice(p.sym) : currentPrice(p)) : '', fee: '', flow: p ? defaultFlow(p.sym, type === 'sell') : 'ext' };
 }
+
+// Portföy sayfası profile göre sade ya da detaylı çizilir
+export const renderPf = () => (isSimple('portfoy') ? renderPortfolioSimple : renderPortfolio)();
+
+/* ---------- Tıklama eylemleri (portföy) ---------- */
+const reopen = (focus) => { ui.pfDelArmed = null; renderPf(); window.scrollTo(0, 0); if (focus) $(focus)?.focus(); };
+onClick({
+  pfaddsym: t => { pfOpen('temettu', t); ui.pfDelArmed = null; location.hash = '#/portfoy'; },
+  pfadd: c => { pfOpen(c); reopen('#pfSym'); },
+  pfcat: c => {
+    pfReadForm();
+    const was = ui.pfForm.cat, nowAsset = isAssetCat(c);
+    ui.pfForm.cat = c;
+    if (!ui.pfForm.id && (isAssetCat(was) || nowAsset) && was !== c) {
+      ui.pfForm.sym = nowAsset ? ASSET_CATS[c][0] : '';
+      ui.pfForm.cost = nowAsset ? (coinSym(ui.pfForm) ? usdPrice(ui.pfForm.sym) : currentPrice(ui.pfForm)) : '';
+      ui.pfForm.flow = defaultFlow(ui.pfForm.sym, false);
+    }
+    renderPf();
+  },
+  pfcancel: () => { ui.pfForm = null; renderPf(); },
+  pfedit: id => {
+    const p = state.portfolio.find(x => x.id === id);
+    if (p) { ui.txForm = null; ui.pfForm = { id: p.id, cat: p.cat, sym: p.sym, note: p.note || '' }; }
+    reopen();
+  },
+  pftx: v => { const [type, pid] = v.split(':'); txOpen(type, pid); reopen('#txQty'); },
+  txtype: v => {
+    txReadForm();
+    const tp = state.portfolio.find(x => x.id === ui.txForm.pid);
+    if (ui.txForm.type !== v && tp) ui.txForm.flow = defaultFlow(tp.sym, v === 'sell');
+    ui.txForm.type = v; renderPf();
+  },
+  txall: () => { txReadForm(); const p = state.portfolio.find(x => x.id === ui.txForm.pid); ui.txForm.qty = trNum(pfCalc(p).qty); renderPf(); },
+  txcancel: () => { ui.txForm = null; const c = CASH(); if (c && !c.txs.length) state.portfolio = state.portfolio.filter(x => x !== c); renderPf(); },
+  pfhist: id => { pfHist.has(id) ? pfHist.delete(id) : pfHist.add(id); ui.pfDelArmed = null; renderPf(); },
+  // Temettü onayı: tutar ve hedef (TL bakiye / portföy dışı) aynı satırdaki alanlardan
+  divok: (k, b) => {
+    const [pid, date] = k.split('|'), p = state.portfolio.find(x => x.id === pid);
+    if (!p) return;
+    const row = b.closest('[data-divkey]'), net = num(row.querySelector('.divnet').value), flow = row.querySelector('.divflow').value;
+    if (!(net > 0)) { alertMsg('Net tutar sıfırdan büyük bir sayı olmalı.'); return; }
+    confirmDiv(p, date, net, flow); persist(); renderPf();
+  },
+  divno: k => {
+    const [pid, date] = k.split('|'), p = state.portfolio.find(x => x.id === pid);
+    if (!p) return;
+    (p.divs ||= {})[date] = { status: 'ignored' }; persist(); renderPf();
+  },
+  divundo: k => {
+    const [pid, date] = k.split('|'), p = state.portfolio.find(x => x.id === pid);
+    if (!p) return;
+    const err = undoDiv(p, date); if (err) { alertMsg(err); return; }
+    persist(); renderPf();
+  },
+  cashflow: v => { ensureCash(); txOpen(v, CASH().id); reopen('#txQty'); },
+  // Silme iki dokunuşla: ilki onay ister
+  pfdel: id => {
+    if (ui.pfDelArmed !== id) { ui.pfDelArmed = id; renderPf(); return; }
+    const err = removePosition(id); ui.pfDelArmed = null;
+    if (err) { renderPf(); alertMsg(err); return; }
+    persist(); renderPf();
+  },
+  txdel: v => {
+    const [pid, tid] = v.split(':');
+    if (ui.pfDelArmed !== tid) { ui.pfDelArmed = tid; renderPf(); return; }
+    const p = state.portfolio.find(x => x.id === pid), err = p ? removeTx(p, tid) : null; ui.pfDelArmed = null;
+    if (err) { renderPf(); alertMsg(err); return; }
+    persist(); renderPf();
+  },
+});

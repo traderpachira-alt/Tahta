@@ -1,4 +1,5 @@
 import { renderDcfPanel } from './dcf.js';
+import { onClick } from './actions.js';
 import { renderValBands, valPanelHtml } from './valuation.js';
 import { loadFin, renderFinPanel, renderQualityPanel } from './quality.js';
 import { atr, bollinger, fisher, ichimoku, macd, rsi, sma, stochRsi, supertrend, vwma } from '../ind.js';
@@ -8,7 +9,7 @@ import { FIELDS, ICHI, SR_STRONG, ST, tierChip } from './fields.js';
 import { colsFor, sorted, tableHtml } from './screener.js';
 import { karneHtml } from './karne.js';
 import { backToSimpleBtn, profile } from './profile.js';
-import { state } from './store.js';
+import { persist, state } from './store.js';
 import { tedbirIcon } from './tedbir.js';
 import { F1, F2, F4, TREND, cls, esc, fmt, info, ok, skel } from './util.js';
 
@@ -485,3 +486,38 @@ export function setRange(r, T) {
   const n = T.length - 1, bars = Math.max(n - i0, 10);
   main.timeScale().setVisibleLogicalRange({ from: i0 - 0.5, to: n + bars * RIGHT_SPACE / (1 - RIGHT_SPACE) });
 }
+
+/* ---------- Tıklama eylemleri (hisse sayfası) ---------- */
+const curHist = () => HIST.get(location.hash.slice(4));
+onClick({
+  sigpick: v => setSigPick(+v),
+  range: v => {
+    state.chart.range = v; persist();
+    view.querySelectorAll('[data-range]').forEach(x => x.setAttribute('aria-pressed', x.dataset.range === v));
+    const h = curHist(); if (h) setRange(v, h.d);
+  },
+  cscale: v => {
+    state.chart.scale = v; persist();
+    view.querySelectorAll('[data-cscale]').forEach(x => x.setAttribute('aria-pressed', x.dataset.cscale === v));
+    charts[0]?.priceScale('right').applyOptions({ mode: { lin: 0, log: 1, pct: 2 }[v], autoScale: true });
+  },
+  cview: v => {
+    if (v === 'full') { toggleFull(); return; }
+    if (v !== 'reset') return;
+    for (const c of charts) c.priceScale('right').applyOptions({ autoScale: true });
+    const h = curHist(); if (h) setRange(state.chart.range, h.d);
+  },
+  dtab: (v, b) => {
+    state.dtab = v; persist();
+    view.querySelectorAll('[data-dtab]').forEach(x => x.setAttribute('aria-selected', x.dataset.dtab === v));
+    view.querySelectorAll('.dpane').forEach(x => { x.hidden = x.dataset.pane !== v; });
+    if (b.classList.contains('kgo')) view.querySelector('.dtabs')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); // karneden ayrıntıya
+  },
+  tg: k => {
+    state.chart[k] = k === 'vol' ? state.chart.vol === false : !state.chart[k]; persist();
+    view.querySelectorAll(`#indMenu [data-tg="${k}"]`).forEach(x => x.setAttribute('aria-pressed', state.chart[k]));
+    const chips = $('#indChips'); if (chips) chips.innerHTML = indChips();
+    for (const [p] of PANES) $(`#pane-${p}`).hidden = !state.chart[p];
+    const h = curHist(); if (h) drawCharts(h);
+  },
+});

@@ -1,7 +1,8 @@
 import { BY, loadHist } from './data.js';
+import { onClick } from './actions.js';
 import { RANGES, charts, css, destroyCharts } from './detail.js';
 import { $, view } from './dom.js';
-import { state } from './store.js';
+import { persist, state } from './store.js';
 import { F1, cls, fmt } from './util.js';
 
 /* ============================================================
@@ -102,3 +103,18 @@ export function drawCompare(list, hists) {
     show(d);
   });
 }
+
+/* ---------- Tıklama eylemleri (karşılaştırma) ---------- */
+onClick({
+  cmpadd: t => {
+    if (!state.compare.includes(t)) {
+      const stocks = state.compare.filter(x => x !== 'XU100');
+      if (stocks.length >= CMP_MAX) state.compare.splice(state.compare.indexOf(stocks[0]), 1); // en eskisini çıkar
+      state.compare.unshift(t);
+    }
+    persist(); location.hash = '#/karsilastir';
+  },
+  cmpdel: t => { state.compare = state.compare.filter(x => x !== t); persist(); renderCompare(); },
+  cmpidx: () => { state.compare.push('XU100'); persist(); renderCompare(); },
+  crange: v => { state.cmpRange = v; persist(); renderCompare(); },
+});

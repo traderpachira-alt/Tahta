@@ -1,9 +1,10 @@
 import { destroyCharts } from './detail.js';
-import { view } from './dom.js';
-import { normalize } from './backup.js';
-import { state, ui } from './store.js';
+import { onClick } from './actions.js';
+import { $, view } from './dom.js';
+import { backupJson, backupName, mergeData, normalize, parseBackup, replaceData } from './backup.js';
+import { persist, state, ui } from './store.js';
 import { profilePanelHtml } from './simple.js';
-import { syncPanelHtml } from './sync.js';
+import { syncOn, syncPanelHtml } from './sync.js';
 import { esc, fmt } from './util.js';
 
 /* ============================================================
@@ -84,3 +85,66 @@ export function backupPanelHtml() {
     ${loaded}
   </section>`;
 }
+
+/* ============================================================
+   Yedek dosyası: indir / yükle (birleştir ya da iki adımlı onayla tümünü değiştir)
+   ============================================================ */
+async function downloadBackup() {
+  const now = new Date(), name = backupName(now);
+  const file = new File([backupJson(now)], name, { type: 'application/json' });
+  state.lastBackup = now.toISOString(); persist();
+  // Telefonda paylaşım menüsü (Dosyalar'a kaydet, Drive…); masaüstünde doğrudan indirme
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: name }); ui.backup = { done: 'Yedek paylaşıldı.' }; renderTransfer(); return; }
+    catch (err) { if (err.name === 'AbortError') { renderTransfer(); return; } }
+  }
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  ui.backup = { done: `${name} indirildi.` }; renderTransfer();
+}
+export function readBackupFile(f) {
+  if (!f) return;
+  if (f.size > 5e6) { ui.backup = { err: 'Dosya çok büyük; Tahta yedeği olmayabilir.' }; renderTransfer(); return; }
+  f.text().then(text => { ui.backup = { file: f.name, data: parseBackup(text), sync: syncOn() }; })
+    .catch(err => { ui.backup = { err: err.message }; })
+    .finally(() => renderTransfer());
+}
+function backupAction(act) {
+  const b = ui.backup;
+  if (act === 'download') { downloadBackup(); return; }
+  if (act === 'cancel' || !b?.data) { ui.backup = null; renderTransfer(); return; }
+  if (act === 'merge') {
+    const r = mergeData(b.data); persist();
+    ui.backup = { done: `Birleştirildi: ${r.pAdded} portföy varlığı eklendi, ${r.pUpdated} güncellendi; ${r.watch} yeni izleme hissesi, ${r.saved} tarama.` };
+  } else if (act === 'replace') {
+    if (!b.armed) { b.armed = true; renderTransfer(); return; }
+    replaceData(b.data); persist();
+    ui.backup = { done: `Veriler yedekteki hâline döndü: ${state.portfolio.length} portföy varlığı, ${state.watch.length} izleme hissesi, ${state.saved.length} tarama.` };
+  }
+  renderTransfer();
+}
+
+/* ---------- Tıklama eylemleri (ayarlar, aktarma, yedek) ---------- */
+onClick({
+  copy: id => {
+    const el = $('#' + id), msg = $('#copyMsg');
+    const done = () => { msg.textContent = 'Kopyalandı'; setTimeout(() => { msg.textContent = ''; }, 2000); };
+    const fallback = () => { el.hidden = false; el.focus(); el.select(); msg.textContent = 'Seçili metni kopyalayın'; };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(el.value).then(done, fallback); else fallback();
+  },
+  backup: v => backupAction(v),
+  '#importBtn': () => {
+    const msg = $('#importMsg');
+    try {
+      const r = mergeData(parseCode($('#importCode').value));
+      persist();
+      msg.className = 'up';
+      msg.textContent = `${r.watch} yeni izleme hissesi, ${r.saved} tarama ve ${r.pAdded} portföy varlığı eklendi (${r.pUpdated} güncellendi).`;
+      if (location.hash.startsWith('#/aktar/')) history.replaceState(null, '', '#/aktar');
+    } catch (e) {
+      msg.className = 'down';
+      msg.textContent = e.message.startsWith('Kod') ? e.message : 'Kod okunamadı. Eksik ya da bozuk kopyalanmış olabilir.';
+    }
+  },
+});
