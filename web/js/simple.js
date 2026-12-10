@@ -44,7 +44,7 @@ const footHtml = m => `<p class="sp-foot muted">Sade görünüm · <button type=
 
 /* ---------- Profil seçimi (ilk açılışta anasayfada, Ayarlar'da) ---------- */
 const profCards = cur => `<div class="sp-pgrid">${Object.entries(PROFILES).map(([k, p]) => `<button type="button" class="sp-pcard" data-setprof="${k}" aria-pressed="${k === cur}">
-    <span class="sp-pi" aria-hidden="true">${p.icon}</span><b>${p.name}</b><small>${esc(p.who)}</small><small class="muted">${esc(p.what)}</small></button>`).join('')}</div>`;
+    <b>${p.name}</b><small>${esc(p.who)}</small><small class="muted">${esc(p.what)}</small></button>`).join('')}</div>`;
 function askHtml() {
   return `<section class="panel sp-ask"><h2>Tahta'yı nasıl kullanacaksınız?</h2>
     <p>Size uygun ayrıntı düzeyini seçin. Veriler hepsinde aynıdır, yalnızca gösterim değişir; istediğiniz zaman ⚙ Ayarlar'dan değiştirebilirsiniz.</p>
@@ -65,21 +65,25 @@ export const profileNoticeHtml = () => state.prefs || state.profNote ? '' : `<p 
   <a href="#/aktar">Görünümleri gör</a> <button type="button" class="linkbtn" data-profnote="1">Kapat</button></p>`;
 
 /* ---------- Anasayfa ---------- */
-const WEATHER = [
-  [70, '☀️', 'Güneşli', 'Hisselerin büyük çoğunluğu yükseliş eğiliminde; piyasa güçlü.', 'pos'],
-  [55, '🌤️', 'Açık', 'Piyasa genel olarak olumlu; yükselen hisseler ağır basıyor.', 'pos'],
-  [40, '⛅', 'Parçalı bulutlu', 'Piyasa kararsız; yükselen ve düşen hisseler dengede.', 'neu'],
-  [25, '🌧️', 'Yağmurlu', 'Hisselerin çoğu düşüş eğiliminde; temkinli olmakta fayda var.', 'neg'],
-  [0, '⛈️', 'Fırtınalı', 'Düşüş piyasanın geneline yayılmış; piyasa çok zayıf.', 'neg'],
+/* Piyasa Nabzı (0–100, scripts/breadth.py): puan, bant ve tek cümle; bant eşikleri PULSE_BANDS ile aynı */
+const PULSE_TXT = [
+  [80, 'Hisselerin büyük çoğunluğu yükseliş eğiliminde; yükseliş geniş tabanlı.', 'pos'],
+  [60, 'Hisselerin çoğu yükseliş eğiliminde.', 'pos'],
+  [40, 'Yükselen ve düşen hisseler dengede; piyasa yön arıyor.', 'neu'],
+  [20, 'Hisselerin çoğu düşüş eğiliminde.', 'neg'],
+  [0, 'Düşüş piyasanın geneline yayılmış.', 'neg'],
 ];
-function weatherHtml() {
+function pulseHtml() {
   const P = DATA.breadth?.pulse;
   if (!P || !ok(P.score)) return '';
-  const [, icon, name, text, tone] = WEATHER.find(([lo]) => P.score >= lo);
+  const [, text, tone] = PULSE_TXT.find(([lo]) => P.score >= lo);
   const dw = ok(P.w1) ? P.score - P.w1 : 0;
-  const trend = dw >= 5 ? 'Geçen haftaya göre toparlanıyor.' : dw <= -5 ? 'Geçen haftaya göre kötüleşiyor.' : 'Geçen haftayla benzer.';
-  return `<section class="sp-wx ${tone}"><span class="sp-wxi" aria-hidden="true">${icon}</span>
-    <div><span class="hlbl">Piyasa havası</span><b>${name}</b><p>${text} ${trend}</p></div></section>`;
+  const trend = dw >= 5 ? `Bir hafta önce ${P.w1} idi; toparlanıyor.` : dw <= -5 ? `Bir hafta önce ${P.w1} idi; zayıflıyor.` : `Bir hafta önce ${P.w1} idi.`;
+  return `<section class="sp-wx ${tone}"><div class="sp-pulse"><span class="hlbl">Piyasa Nabzı</span>
+      <b class="num">${P.score}<small>/100</small> <span class="sp-band">${esc(P.band)}</span></b>
+      <span class="pulsebar sm" aria-hidden="true"><i style="left:${P.score}%"></i></span></div>
+    <div><p>${text} ${ok(P.w1) ? trend : ''}</p>
+      <small class="muted">Hisselerin kaçının kısa ve uzun vadeli ortalamasının üstünde olduğundan ve bunun yönünden hesaplanır: 0 en zayıf, 100 en güçlü.</small></div></section>`;
 }
 function todayHtml() {
   const all = DATA.stocks.filter(s => ok(s.chg1d)), up = all.filter(s => s.chg1d > 0).length, dn = all.filter(s => s.chg1d < 0).length;
@@ -170,9 +174,9 @@ export function renderHomeSimple() {
   const p = PROFILES[profile()];
   view.innerHTML = `<div class="sp-page">
   <section class="dhead hhead1"><div><h1>${longDate(DATA.lastDate)}</h1><p class="sub">Günün özeti · fiyatlar yaklaşık 15 dk gecikmeli</p></div>
-    ${profileAsked() ? `<a class="btn dhead-act sp-profbtn" href="#/aktar" title="Görünümü değiştir">${p.icon} ${p.name} görünüm</a>` : ''}</section>
+    ${profileAsked() ? `<a class="btn dhead-act sp-profbtn" href="#/aktar" title="Görünümü değiştir">Görünüm: ${p.name}</a>` : ''}</section>
   ${profileAsked() ? '' : askHtml()}
-  ${weatherHtml()}
+  ${pulseHtml()}
   <div class="hgrid2">${pfCardHtml()}${todayHtml()}</div>
   <section class="hsec"><h2 class="hh">Bugünün fırsatları <a href="#/sinyal">Tüm sinyaller →</a></h2><div id="spOpps"><p class="muted">Yükleniyor…</p></div></section>
   ${mineHtml()}

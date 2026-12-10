@@ -10,13 +10,13 @@ import { FRESH, persist, state, ui } from './store.js';
    ============================================================ */
 export const MODULES = [['ana', 'Anasayfa'], ['hisse', 'Hisse sayfası'], ['sinyal', 'Sinyaller'], ['tarama', 'Tarama']];
 export const PROFILES = {
-  sade: { name: 'Sade', icon: '🌱', who: 'Finans terimleriyle uğraşmadan sonuca bakmak isteyenler',
+  sade: { name: 'Sade', who: 'Finans terimleriyle uğraşmadan sonuca bakmak isteyenler',
     what: 'Piyasanın havası, fırsatlar ve portföyün; her hisse için tek bakışta karne. Ayrıntı bir dokunuş uzağında.',
     mods: { ana: 'sade', hisse: 'sade', sinyal: 'sade', tarama: 'sade' } },
-  yatirimci: { name: 'Yatırımcı', icon: '🏛', who: 'Uzun vadeli, şirketin değerine ve temettüsüne bakanlar',
+  yatirimci: { name: 'Yatırımcı', who: 'Uzun vadeli, şirketin değerine ve temettüsüne bakanlar',
     what: 'Hisse sayfasında karne ile birlikte değerleme, mali tablolar ve temettü ayrıntısı; anasayfa ve sinyaller sade.',
     mods: { ana: 'sade', hisse: 'detay', sinyal: 'sade', tarama: 'detay' } },
-  trader: { name: 'Trader', icon: '📈', who: 'Grafik, gösterge ve strateji ayrıntısıyla çalışanlar',
+  trader: { name: 'Trader', who: 'Grafik, gösterge ve strateji ayrıntısıyla çalışanlar',
     what: 'Bütün tablolar, göstergeler, R cinsinden sonuçlar, kurulumlar ve test ayrıntıları.',
     mods: { ana: 'detay', hisse: 'detay', sinyal: 'detay', tarama: 'detay' } },
 };
