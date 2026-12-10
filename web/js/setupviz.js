@@ -49,6 +49,10 @@ export function setupSvg(a, u) {
     const first = ok(a.trig) ? B.i : B.i - 2, last = ok(a.trig) ? B.i + 1 : B.i;
     parts.push(`<rect x="${(X(first) - step / 2).toFixed(1)}" width="${(step * (last - first + 1)).toFixed(1)}" y="${PT}" height="${ph}" class="sv-band"/>`);
   }
+  if (a.k === 'risebaby' && B.i >= 0) {   // çekiç (+ onay mumu)
+    const first = ok(a.trig) ? B.i : B.i - 1;
+    parts.push(`<rect x="${(X(first) - step / 2).toFixed(1)}" width="${(step * (B.i - first + 1)).toFixed(1)}" y="${PT}" height="${ph}" class="sv-band"/>`);
+  }
   if (a.k === 'fvgpb' && ok(a.trig)) parts.push(`<rect x="${(X(B.i) - step / 2).toFixed(1)}" width="${(step * (n - B.i)).toFixed(1)}" y="${PT}" height="${ph}" class="sv-band"/>`);
   // Mumlar
   for (let i = 0; i < n; i++) {

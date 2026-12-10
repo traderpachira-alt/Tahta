@@ -252,6 +252,67 @@ class RegistryTest(unittest.TestCase):
             self.assertEqual(set(R["stats"]["BIST TÜM"]), set(m.VARIANTS))
 
 
+class RiseBabyTest(unittest.TestCase):
+    """Rise Baby: son 10 günün dibinde çekiç + ertesi gün onay; FVG engeli; geleceğe bakmama; hazırlanan kurulum."""
+    from strategies import risebaby as RB
+
+    def df(self, n=80, hammer=True, upper=0.1, low_ok=True, confirm=True):
+        d = base(n)
+        t = n - 1
+        p = float(d["Close"].iloc[t - 2])
+        lo = float(d["Low"].iloc[t - 11:t - 1].min()) - (2.0 if low_ok else -5.0)
+        # çekiç: gövde küçük ve üstte, uzun alt fitil
+        hb = (p - 0.2, p + upper, lo, p) if hammer else (p - 1.5, p + 0.1, lo, p)
+        d.iloc[t - 1, [0, 1, 2, 3]] = hb
+        d.iloc[t, [0, 1, 2, 3]] = (p, p + 1.0, p - 0.3, p + 0.8) if confirm else (p, p + 0.05, p - 0.3, p - 0.1)
+        return d, t
+
+    def test_signal_and_stop(self):
+        d, t = self.df()
+        F = S.frame(d)
+        sig = S.signal_at(self.RB, F, t)
+        self.assertIsNotNone(sig)
+        self.assertAlmostEqual(sig["entry"], d["Close"].iloc[t])
+        self.assertAlmostEqual(sig["stop"], min(d["Low"].iloc[t - 1], d["Low"].iloc[t]) * (1 - self.RB.STOP_BUF))
+
+    def test_rules(self):
+        for kw in (dict(hammer=False), dict(upper=3.0), dict(low_ok=False), dict(confirm=False)):
+            d, t = self.df(**kw)
+            self.assertIsNone(S.signal_at(self.RB, S.frame(d), t), kw)
+
+    def test_small_candle_rejected(self):
+        d, t = self.df()
+        p = float(d["Close"].iloc[t - 2])
+        lo = float(d["Low"].iloc[t - 11:t - 1].min()) - 0.01
+        d.iloc[t - 1, [0, 1, 2, 3]] = (p - 0.01, p + 0.001, min(lo, p - 0.05), p)   # mum boyu 0,5 ATR'nin altında
+        d.iloc[t, [0, 1, 2, 3]] = (p, p + 0.2, p - 0.01, p + 0.1)
+        F = S.frame(d)
+        self.assertLess(F["h"][t - 1] - F["l"][t - 1], self.RB.MIN_RANGE_ATR * F["atr"][t - 1])
+        self.assertIsNone(self.RB.signal(F, t))
+
+    def test_overhead_fvg_blocks(self):
+        d, t = self.df(n=90)
+        p = float(d["Close"].iloc[t])
+        # 30 mum önce girişin üstünde bir düşüş FVG'si: i. mumun en yükseği < (i-2). mumun en düşüğü; sonra hiç doldurulmuyor
+        i = t - 30
+        d.iloc[i - 2, [0, 1, 2, 3]] = (p + 12, p + 13, p + 11, p + 11.5)
+        d.iloc[i - 1, [0, 1, 2, 3]] = (p + 9, p + 9.5, p + 6, p + 6.5)
+        d.iloc[i, [0, 1, 2, 3]] = (p + 6, p + 6.5, p + 5, p + 5.5)
+        F = S.frame(d)
+        self.assertTrue(F["h"][i] < F["l"][i - 2] and F["h"][i + 1:t].max() < F["l"][i - 2])
+        self.assertIsNone(self.RB.signal(F, t))
+
+    def test_no_lookahead_and_candidate(self):
+        d, t = self.df()
+        full = S.frame(d)
+        for k in range(30, t + 1):
+            self.assertEqual(self.RB.signal(full, k), self.RB.signal(S.frame(d.iloc[:k + 1]), k))
+        cd = S.candidate_at(self.RB, S.frame(d.iloc[:t]), t - 1)
+        self.assertIsNotNone(cd)
+        self.assertAlmostEqual(cd["trig"], d["High"].iloc[t - 1])
+        self.assertAlmostEqual(cd["stop"], d["Low"].iloc[t - 1] * (1 - self.RB.STOP_BUF))
+
+
 if __name__ == "__main__":
     unittest.main()
 

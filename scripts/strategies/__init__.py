@@ -9,6 +9,8 @@ sinyale uzun tutan çıkış vermek, onu sıradan bir piyasa bahsine çevirir.
 
 Strateji haritası (ne yakalıyor · süre · ortam · çıkış):
   morningstar  sert düşüş sonrası kısa vadeli dönüş (aşırı satışın tükenmesi) · ~9 gün · her ortam · +1R sonrası takip stopu
+  risebaby     son 10 günün dibinde çekiç + ertesi gün onay (dipte alıcının geri gelmesi) · ~10 gün · her ortam · +1R sonrası
+               takip stopu (morning star ile örtüşmesi %7; aynı FVG filtresi)
   donchian     yükseliş trendinde devam eden kırılım (momentum) · ~3–4 hafta · yükseliş trendi · kanal çıkışı (10 günlük dip)
   fvgpb        trend içi geri çekilme: itkinin bıraktığı yükseliş FVG'sine ilk dönüşte teyitli giriş · ~3 hafta · yükseliş trendi ·
                kanal çıkışı (Donchian'la aynı trendlerde sık örtüşür; kırılım yerine geri çekilmede ikinci giriş)
@@ -43,6 +45,8 @@ Strateji haritası (ne yakalıyor · süre · ortam · çıkış):
   - haftalık boşluk (dolmayan): 2022–24 güçlü, 2025–26 çalışmadı; aylık boşluk güçlü ama çok seyrek (izlemede)
   - piyasa geneli dip (SMA50 üstündeki hisse oranı): 4 yılda 3–17 sinyal, rastgeleden belirgin iyi değil; strateji değil,
     piyasa durumu göstergesi olarak kullanılabilir
+  - mum formasyonları (2016–2026; tasarım 2016–20, sınama 2021–26): yutan boğa (düşüş sonrası) sınama döneminde rastgelenin
+    altında; içeride mum kırılımı (trendde) avantajının çoğu Donchian'la çakışan işlemlerden; dipte çekiç + onay sağlam (risebaby)
 
 Yeni strateji eklemek:
   1. Bu klasöre `yeni.py` yazın (aşağıdaki arayüz; örnek: morningstar.py).
@@ -75,12 +79,12 @@ Arayüz (modül düzeyinde):
                       3 ATR); kayıtta info.re = 1
   baseline_ok(F, t)   rastgele giriş kıyasında hangi mumların kullanılacağı (ör. yalnızca yükseliş trendindekiler)
 """
-from . import divrun, donchian, fastrise, fvgpb, morningstar, msbrk, rsrot, sma200rt, sqzbrk, vwaprc
+from . import divrun, donchian, fastrise, fvgpb, morningstar, msbrk, risebaby, rsrot, sma200rt, sqzbrk, vwaprc
 
 # Gruplar: sinyal sayfasında stratejiler bu başlıklar altında toplanır (tarama sayfasındaki hazır taramalar gibi)
 GROUPS = {"formasyon": "Mum formasyonları", "trend": "Trend takip", "kirilim": "Kırılım", "donus": "Ortalamaya dönüş", "dip": "Dipten dönüş", "olay": "Takvim / olay", "portfoy": "Portföy"}
 
-REGISTRY = {m.ID: m for m in (morningstar, donchian, sqzbrk, fvgpb, msbrk, divrun)}
+REGISTRY = {m.ID: m for m in (morningstar, risebaby, donchian, sqzbrk, fvgpb, msbrk, divrun)}
 # Pasif stratejiler: kodları ve testleri yerinde, sinyal üretmez ve uygulamada görünmez; araştırmada ve sonraki testlerde
 # kullanılabilir (ör. signals.run(prices, tiers, PASSIVE["vwaprc"])). Yeniden açmak için REGISTRY'ye taşıyın.
 #   sma200rt  SMA200 Retest  2026'da zarar (−0,08R/işlem, nakitle sınırlı hesap 100 bin → 74 bin); büyük kazanç kuyruğu yok,

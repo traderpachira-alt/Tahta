@@ -15,7 +15,7 @@ import { F1, F2, F4, TREND, cls, esc, fmt, info, ok } from './util.js';
    ============================================================ */
 export let charts = [];
 export function destroyCharts() { charts.forEach(c => c.remove()); charts = []; }
-export const SIG_NAMES = { morningstar: 'Morning star' };
+export const SIG_NAMES = { morningstar: 'Morning star', risebaby: 'Rise Baby' };
 export const RANGES = { '1A': 1, '3A': 3, '6A': 6, '1Y': 12, '2Y': 24 };
 // Açılışta son mumun sağında bırakılan boşluk (görünen genişliğe oranı): son mumlar kenara yapışmaz, ortaya yakın durur
 export const RIGHT_SPACE = 0.35;
