@@ -5,7 +5,9 @@ import { PRESETS, val } from './fields.js';
 import { calendarHtml, longDate } from './home.js';
 import { dayMonth, karneHtml, pctP, pctS, sfx, tl } from './karne.js';
 import { route } from './main.js';
-import { pfRows } from './pfcore.js';
+import { assetName, divReceived, divReceivedExt, isAsset, isCash, netInvested, pendingDivs, pfRows, qtyFmt, trNum, unitOf } from './pfcore.js';
+import { pfFormHtml, txFormHtml } from './portfolio.js';
+import { syncStatusHtml } from './sync.js';
 import { MODULES, PROFILES, profile, profileAsked, setModule, setProfile, setTemp } from './profile.js';
 import { loadSignals } from './signals.js';
 import { persist, state, ui } from './store.js';
@@ -340,6 +342,66 @@ export function renderScreenerSimple() {
     : `<p class="muted">${cur[0] === 'watch' ? 'İzleme listeniz boş. Hisse sayfasındaki ★ ile ekleyebilirsiniz.' : 'Bu listede şu an hisse yok.'}</p>`}
   </section>
   ${footHtml('tarama')}</div>`;
+}
+
+/* ---------- Portföy ---------- */
+function holdHtml(r) {
+  const s = r.s, cash = isCash(r.p);
+  const head = isAsset(r.p) ? `<span class="sp-hname"><b>${esc(assetName(r.p))}</b></span>`
+    : `<a class="sp-hname" href="#/h/${r.p.sym}"><b>${r.p.sym}</b>${s ? tedbirIcon(s) : ''}<span>${esc(s?.name || '')}</span></a>`;
+  const sub = cash ? 'Hesabınızdaki Türk lirası' : `${qtyFmt(r.c.qty, r.p)} ${unitOf(r.p)} · ortalama maliyet ${tlK(r.c.avg)}${r.q && ok(r.q.chg1d) ? ` · bugün <span class="${cls(r.q.chg1d)}">${pctS(r.q.chg1d)}</span>` : ''}`;
+  const ev = s ? plainEvents(s, r.c.qty) : [];
+  return `<div class="sp-hold">
+    <div class="sp-htop">${head}<div class="sp-hval"><b class="num">${r.value != null ? fmt.big(r.value) + ' ₺' : '—'}</b>
+      ${cash || !ok(r.pl) ? '' : `<span class="num ${cls(r.pl)}">${sgnTl(r.pl)} (${pctS(r.plPct)})</span>`}</div></div>
+    <small class="muted">${sub}</small>${ev.length ? `<small class="sp-hev">${ev.join(' · ')}</small>` : ''}
+    <div class="sp-hact"><button type="button" class="btn sm" data-pftx="buy:${r.p.id}">${cash ? 'Para yatır' : 'Al'}</button><button type="button" class="btn sm" data-pftx="sell:${r.p.id}">${cash ? 'Para çek' : 'Sat'}</button></div>
+  </div>`;
+}
+// Ödenen temettüyü onaylama: tutar düzeltilebilir; nakit hesabı tutuluyorsa ona eklenir
+function divPendHtml(pend) {
+  const flow = state.portfolio.some(isCash) ? 'cash' : 'ext';
+  return `<section class="hcard sp-divpend"><span class="hlbl">Temettü ödendi · onayınız bekleniyor</span>
+    ${pend.map(x => { const k = `${x.p.id}|${x.date}`; return `<div class="sp-dp" data-divkey="${k}">
+      <span><b>${x.p.sym}</b> ${dayMonth(x.date)} tarihinde hisse başı ${tl(x.per)} temettü dağıttı. ${qtyFmt(x.qty)} hisse için hesabınıza geçen net tutar:</span>
+      <label class="sp-dpin"><input class="divnet" inputmode="decimal" value="${trNum(Math.round(x.net * 100) / 100)}" aria-label="${x.p.sym} net tutar"> ₺</label><input type="hidden" class="divflow" value="${flow}">
+      <div class="sp-hact"><button type="button" class="btn sm primary" data-divok="${k}">Aldım, kaydet</button><button type="button" class="btn sm" data-divno="${k}">Almadım</button></div></div>`; }).join('')}
+    <small class="muted">Tutar %15 stopajla tahmin edildi; hesabınıza geçen tutar farklıysa düzeltin.</small></section>`;
+}
+export function renderPortfolioSimple() {
+  destroyCharts();
+  document.title = 'Portföy · Tahta';
+  const all = pfRows(), rows = all.filter(r => r.open).sort((a, b) => (b.value || 0) - (a.value || 0));
+  const nClosed = all.filter(r => !r.open && r.c.txs.length).length;
+  const value = rows.reduce((a, r) => a + (r.value || 0), 0), day = rows.reduce((a, r) => a + (r.day || 0), 0);
+  const inv = netInvested(), ret = value - inv + divReceivedExt();
+  const known = rows.filter(r => ok(r.pl) && !isCash(r.p)), pl = known.reduce((a, r) => a + r.pl, 0), cost = known.reduce((a, r) => a + r.c.cost, 0);
+  // Toplam kazanç: para giriş/çıkışı tutuluyorsa yatırılana göre, tutulmuyorsa elde tutulanların maliyetine göre
+  const [gain, base] = inv > 0 ? [ret, inv] : [pl, cost];
+  const pend = pendingDivs(), pendNet = pend.reduce((a, x) => a + x.net, 0), got = divReceived();
+  const upcoming = rows.filter(r => r.s?.nextDivDate && r.s.nextDivDate >= DATA.lastDate && ok(r.s.nextDivNet)).sort((a, b) => a.s.nextDivDate.localeCompare(b.s.nextDivDate));
+  view.innerHTML = `<div class="sp-page">
+  <section class="dhead"><div><h1>Portföyüm</h1><p class="sub" data-syncstatus>${syncStatusHtml()}</p></div>
+    <div class="row"><button type="button" class="btn primary" data-pfadd="temettu">+ Hisse ekle</button><button type="button" class="btn" data-pfadd="emtia">+ Altın, döviz, kripto</button></div></section>
+  ${ui.pfForm ? pfFormHtml() : ''}
+  ${ui.txForm ? txFormHtml() : ''}
+  ${pend.length ? divPendHtml(pend) : ''}
+  ${rows.length ? `<section class="hcard sp-pfsum">
+    <span class="hlbl">Toplam değer · ${rows.length} varlık</span><b class="num sp-big">${fmt.big(value)} ₺</b>
+    <div class="sp-pfline"><span>Bugün <b class="${cls(day)}">${sgnTl(day)}</b> <span class="${cls(day)}">(${pctS(value - day ? day / (value - day) : null)})</span></span>
+      ${base > 0 ? `<span>Toplam ${gain >= 0 ? 'kazanç' : 'kayıp'} <b class="${cls(gain)}">${sgnTl(gain)}</b> <span class="${cls(gain)}">(${pctS(gain / base)})</span></span>` : ''}
+      ${got > 0 ? `<span>Alınan temettü <b>${tl(got)}</b></span>` : ''}${pendNet > 0 ? `<span>Onay bekleyen temettü <b>${tl(pendNet)}</b></span>` : ''}</div>
+    ${upcoming.length ? `<small class="muted">Sıradaki temettü: ${upcoming.slice(0, 3).map(r => `<b>${r.p.sym}</b> ${dayMonth(r.s.nextDivDate)} · ≈ ${fmt.big(r.s.nextDivNet * r.c.qty)} ₺ net`).join(' · ')}</small>` : ''}
+  </section>
+  <section class="hsec"><h2 class="hh">Varlıklarım</h2><div class="sp-holds">${rows.map(holdHtml).join('')}</div>
+    ${nClosed ? `<small class="muted">Tamamı satılan ${nClosed} varlığın geçmişi <button type="button" class="linkbtn" data-spmode="portfoy:detay">detaylı görünümde</button>.</small>` : ''}</section>`
+  : ui.pfForm || ui.txForm ? '' : `<section class="panel pfempty"><h2>Portföyünüz boş</h2>
+    <ol class="steps"><li><b>+ Hisse ekle</b> ile elinizdeki hisseyi, adedini ve alış fiyatını girin. Hisse sayfasındaki <b>Portföye ekle</b> düğmesi de aynı işi görür.</li>
+      <li>Değer, kazanç ve temettüler her gün kendiliğinden hesaplanır; temettü ödendiğinde size sorulur.</li>
+      <li>Aldıkça ya da sattıkça varlığın altındaki <b>Al</b> / <b>Sat</b> düğmesiyle kaydedin.</li></ol>
+    <p class="muted" style="font-size:12px;margin:0">Kayıtlar yalnızca bu cihazda saklanır. Başka cihazdaki portföyünüzü <a href="#/aktar">⚙ Ayarlar</a>'dan getirebilirsiniz.</p></section>`}
+  <p class="muted" style="font-size:12px">Fiyatlar gecikmelidir. Altın ve gümüş gram fiyatı ons fiyatı × dolar kurundan hesaplanır.</p>
+  ${footHtml('portfoy')}</div>`;
 }
 
 /* ---------- Olaylar ---------- */

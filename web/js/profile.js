@@ -5,20 +5,20 @@ import { FRESH, persist, state, ui } from './store.js';
    - Sade: sonuç odaklı, terim yok (R yerine ₺ ve %, skor yerine etiket)
    - Yatırımcı: uzun vade; hisse sayfası ayrıntılı (temel, temettü), sinyaller ve anasayfa sade
    - Trader: bütün ayrıntı (önceki arayüzün aynısı)
-   Her bölüm (anasayfa, hisse, sinyaller, tarama) Ayarlar'dan ayrıca sade ya da detaylı seçilebilir.
+   Her bölüm (anasayfa, hisse, sinyaller, tarama, portföy) Ayarlar'dan ayrıca sade ya da detaylı seçilebilir.
    Siteyi önceden kullananlar (cihazda kayıt var) Trader'da açılır; ilk kez açan Sade'de başlar ve anasayfada profil sorulur.
    ============================================================ */
-export const MODULES = [['ana', 'Anasayfa'], ['hisse', 'Hisse sayfası'], ['sinyal', 'Sinyaller'], ['tarama', 'Tarama']];
+export const MODULES = [['ana', 'Anasayfa'], ['hisse', 'Hisse sayfası'], ['sinyal', 'Sinyaller'], ['tarama', 'Tarama'], ['portfoy', 'Portföy']];
 export const PROFILES = {
   sade: { name: 'Sade', who: 'Finans terimleriyle uğraşmadan sonuca bakmak isteyenler',
     what: 'Piyasanın havası, fırsatlar ve portföyün; her hisse için tek bakışta karne. Ayrıntı bir dokunuş uzağında.',
-    mods: { ana: 'sade', hisse: 'sade', sinyal: 'sade', tarama: 'sade' } },
+    mods: { ana: 'sade', hisse: 'sade', sinyal: 'sade', tarama: 'sade', portfoy: 'sade' } },
   yatirimci: { name: 'Yatırımcı', who: 'Uzun vadeli, şirketin değerine ve temettüsüne bakanlar',
     what: 'Hisse sayfasında karne ile birlikte değerleme, mali tablolar ve temettü ayrıntısı; anasayfa ve sinyaller sade.',
-    mods: { ana: 'sade', hisse: 'detay', sinyal: 'sade', tarama: 'detay' } },
+    mods: { ana: 'sade', hisse: 'detay', sinyal: 'sade', tarama: 'detay', portfoy: 'detay' } },
   trader: { name: 'Trader', who: 'Grafik, gösterge ve strateji ayrıntısıyla çalışanlar',
     what: 'Bütün tablolar, göstergeler, R cinsinden sonuçlar, kurulumlar ve test ayrıntıları.',
-    mods: { ana: 'detay', hisse: 'detay', sinyal: 'detay', tarama: 'detay' } },
+    mods: { ana: 'detay', hisse: 'detay', sinyal: 'detay', tarama: 'detay', portfoy: 'detay' } },
 };
 // İlk kez açan ziyaretçi: Sade, profil sorusu anasayfada bekler
 if (FRESH && !state.prefs) state.prefs = { profile: 'sade', asked: false };

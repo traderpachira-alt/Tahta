@@ -3,6 +3,7 @@ import { destroyCharts } from './detail.js';
 import { $, view } from './dom.js';
 import { FIELDS, SR_STRONG, ST } from './fields.js';
 import { ASSETS, ASSET_CATS, PF_CATS, WALLETS, assetName, cashBal, divReceived, divReceivedExt, exitSignals, isAsset, isAssetCat, isCash, isCoin, isCrypto, netInvested, num, numDec, pendingDivs, pfCalc, pfQuote, pfRows, qtyFmt, rateAt, signed, tl, todayIso, trNum, unitOf, wFmt, walletBal } from './pfcore.js';
+import { backToSimpleBtn } from './profile.js';
 import { state, ui } from './store.js';
 import { syncStatusHtml } from './sync.js';
 import { tedbirIcon } from './tedbir.js';
@@ -66,7 +67,7 @@ export function renderPortfolio() {
   view.innerHTML = `
   <section class="dhead">
     <div><h1>Portföy</h1><p class="sub" data-syncstatus>${syncStatusHtml()}</p></div>
-    <div class="row"><button type="button" class="btn" data-cashflow="buy">± Para yatır / çek</button><button type="button" class="btn primary" data-pfadd="temettu">+ Varlık ekle</button></div>
+    <div class="row">${backToSimpleBtn('portfoy')}<button type="button" class="btn" data-cashflow="buy">± Para yatır / çek</button><button type="button" class="btn primary" data-pfadd="temettu">+ Varlık ekle</button></div>
   </section>
   ${ui.pfForm ? pfFormHtml() : ''}
   ${ui.txForm ? txFormHtml() : ''}

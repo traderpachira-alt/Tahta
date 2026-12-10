@@ -11,8 +11,8 @@ import { sync, syncConnect, syncDisconnect, syncNow, syncOn } from './sync.js';
 import { backupJson, backupName, mergeData, parseBackup, replaceData } from './backup.js';
 import { renderGuide } from './guide.js';
 import { renderHome } from './home.js';
-import { isSimple } from './profile.js';
-import { renderHomeSimple, renderScreenerSimple, renderSignalsSimple, renderStockSimple } from './simple.js';
+import { isSimple, profile } from './profile.js';
+import { renderHomeSimple, renderPortfolioSimple, renderScreenerSimple, renderSignalsSimple, renderStockSimple } from './simple.js';
 import './search.js';
 import { renderSignals } from './signals.js';
 import { parseCode, renderTransfer } from './transfer.js';
@@ -150,48 +150,48 @@ view.addEventListener('click', e => {
   if (d.colsreset) { if (state.cols) delete state.cols[state.view]; persist(); renderScreener(); return; }
   // Portföy
   if (d.pfaddsym) { pfOpen('temettu', d.pfaddsym); ui.pfDelArmed = null; location.hash = '#/portfoy'; return; }
-  if (d.pfadd) { pfOpen(d.pfadd); ui.pfDelArmed = null; renderPortfolio(); window.scrollTo(0, 0); $('#pfSym')?.focus(); return; }
+  if (d.pfadd) { pfOpen(d.pfadd); ui.pfDelArmed = null; renderPf(); window.scrollTo(0, 0); $('#pfSym')?.focus(); return; }
   if (d.pfcat) {
     pfReadForm();
     const was = ui.pfForm.cat, nowAsset = isAssetCat(d.pfcat);
     ui.pfForm.cat = d.pfcat;
     if (!ui.pfForm.id && (isAssetCat(was) || nowAsset) && was !== d.pfcat) { ui.pfForm.sym = nowAsset ? ASSET_CATS[d.pfcat][0] : ''; ui.pfForm.cost = nowAsset ? (coinSym(ui.pfForm) ? usdPrice(ui.pfForm.sym) : currentPrice(ui.pfForm)) : ''; ui.pfForm.flow = defaultFlow(ui.pfForm.sym, false); }
-    renderPortfolio(); return;
+    renderPf(); return;
   }
-  if (d.pfcancel) { ui.pfForm = null; renderPortfolio(); return; }
+  if (d.pfcancel) { ui.pfForm = null; renderPf(); return; }
   if (d.pfedit) {
     const p = state.portfolio.find(x => x.id === d.pfedit);
     if (p) { ui.txForm = null; ui.pfForm = { id: p.id, cat: p.cat, sym: p.sym, note: p.note || '' }; }
-    ui.pfDelArmed = null; renderPortfolio(); window.scrollTo(0, 0); return;
+    ui.pfDelArmed = null; renderPf(); window.scrollTo(0, 0); return;
   }
-  if (d.pftx) { const [type, pid] = d.pftx.split(':'); txOpen(type, pid); ui.pfDelArmed = null; renderPortfolio(); window.scrollTo(0, 0); $('#txQty')?.focus(); return; }
-  if (d.txtype) { txReadForm(); const tp = state.portfolio.find(x => x.id === ui.txForm.pid); if (ui.txForm.type !== d.txtype && tp) ui.txForm.flow = defaultFlow(tp.sym, d.txtype === 'sell'); ui.txForm.type = d.txtype; renderPortfolio(); return; }
-  if (d.txall) { txReadForm(); const p = state.portfolio.find(x => x.id === ui.txForm.pid); ui.txForm.qty = trNum(pfCalc(p).qty); renderPortfolio(); return; }
-  if (d.txcancel) { ui.txForm = null; const c = CASH(); if (c && !c.txs.length) state.portfolio = state.portfolio.filter(x => x !== c); renderPortfolio(); return; }
-  if (d.pfhist) { pfHist.has(d.pfhist) ? pfHist.delete(d.pfhist) : pfHist.add(d.pfhist); ui.pfDelArmed = null; renderPortfolio(); return; }
+  if (d.pftx) { const [type, pid] = d.pftx.split(':'); txOpen(type, pid); ui.pfDelArmed = null; renderPf(); window.scrollTo(0, 0); $('#txQty')?.focus(); return; }
+  if (d.txtype) { txReadForm(); const tp = state.portfolio.find(x => x.id === ui.txForm.pid); if (ui.txForm.type !== d.txtype && tp) ui.txForm.flow = defaultFlow(tp.sym, d.txtype === 'sell'); ui.txForm.type = d.txtype; renderPf(); return; }
+  if (d.txall) { txReadForm(); const p = state.portfolio.find(x => x.id === ui.txForm.pid); ui.txForm.qty = trNum(pfCalc(p).qty); renderPf(); return; }
+  if (d.txcancel) { ui.txForm = null; const c = CASH(); if (c && !c.txs.length) state.portfolio = state.portfolio.filter(x => x !== c); renderPf(); return; }
+  if (d.pfhist) { pfHist.has(d.pfhist) ? pfHist.delete(d.pfhist) : pfHist.add(d.pfhist); ui.pfDelArmed = null; renderPf(); return; }
   if (d.divok || d.divno || d.divundo) {
     const [pid, date] = (d.divok || d.divno || d.divundo).split('|');
     const p = state.portfolio.find(x => x.id === pid);
     if (!p) return;
-    if (d.divundo) { const err = undoDiv(p, date); if (err) { alertMsg(err); return; } persist(); renderPortfolio(); return; }
-    if (d.divno) { (p.divs ||= {})[date] = { status: 'ignored' }; persist(); renderPortfolio(); return; }
-    const row = b.closest('tr'), net = num(row.querySelector('.divnet').value), flow = row.querySelector('.divflow').value;
+    if (d.divundo) { const err = undoDiv(p, date); if (err) { alertMsg(err); return; } persist(); renderPf(); return; }
+    if (d.divno) { (p.divs ||= {})[date] = { status: 'ignored' }; persist(); renderPf(); return; }
+    const row = b.closest('[data-divkey]'), net = num(row.querySelector('.divnet').value), flow = row.querySelector('.divflow').value;
     if (!(net > 0)) { alertMsg('Net tutar sıfırdan büyük bir sayı olmalı.'); return; }
-    confirmDiv(p, date, net, flow); persist(); renderPortfolio(); return;
+    confirmDiv(p, date, net, flow); persist(); renderPf(); return;
   }
-  if (d.cashflow) { ensureCash(); txOpen(d.cashflow, CASH().id); ui.pfDelArmed = null; renderPortfolio(); window.scrollTo(0, 0); $('#txQty')?.focus(); return; }
+  if (d.cashflow) { ensureCash(); txOpen(d.cashflow, CASH().id); ui.pfDelArmed = null; renderPf(); window.scrollTo(0, 0); $('#txQty')?.focus(); return; }
   if (d.pfdel) {
-    if (ui.pfDelArmed !== d.pfdel) { ui.pfDelArmed = d.pfdel; renderPortfolio(); return; } // ilk dokunuş: onay iste
+    if (ui.pfDelArmed !== d.pfdel) { ui.pfDelArmed = d.pfdel; renderPf(); return; } // ilk dokunuş: onay iste
     const err = removePosition(d.pfdel); ui.pfDelArmed = null;
-    if (err) { renderPortfolio(); alertMsg(err); return; }
-    persist(); renderPortfolio(); return;
+    if (err) { renderPf(); alertMsg(err); return; }
+    persist(); renderPf(); return;
   }
   if (d.txdel) {
     const [pid, tid] = d.txdel.split(':');
-    if (ui.pfDelArmed !== tid) { ui.pfDelArmed = tid; renderPortfolio(); return; }
+    if (ui.pfDelArmed !== tid) { ui.pfDelArmed = tid; renderPf(); return; }
     const p = state.portfolio.find(x => x.id === pid), err = p ? removeTx(p, tid) : null; ui.pfDelArmed = null;
-    if (err) { renderPortfolio(); alertMsg(err); return; }
-    persist(); renderPortfolio(); return;
+    if (err) { renderPf(); alertMsg(err); return; }
+    persist(); renderPf(); return;
   }
   if (b.id === 'saveBtn') { ui.savingOpen = true; renderScreener(); $('#saveName')?.focus(); return; }
   if (d.cancelsave) { ui.savingOpen = false; renderScreener(); return; }
@@ -285,7 +285,7 @@ view.addEventListener('change', e => {
     persist(); refreshResults(); return;
   }
   if (e.target.id === 'txFlow') { txReadForm(); const el = $('#txAmt'); if (el) el.innerHTML = txPreview(ui.txForm); return; }
-  if (e.target.id === 'pfSym' && isAssetCat(ui.pfForm?.cat)) { pfReadForm(); ui.pfForm.cost = ui.pfForm.sym === 'TRY' ? '' : coinSym(ui.pfForm) ? usdPrice(ui.pfForm.sym) : currentPrice(ui.pfForm); ui.pfForm.flow = defaultFlow(ui.pfForm.sym, false); renderPortfolio(); return; }
+  if (e.target.id === 'pfSym' && isAssetCat(ui.pfForm?.cat)) { pfReadForm(); ui.pfForm.cost = ui.pfForm.sym === 'TRY' ? '' : coinSym(ui.pfForm) ? usdPrice(ui.pfForm.sym) : currentPrice(ui.pfForm); ui.pfForm.flow = defaultFlow(ui.pfForm.sym, false); renderPf(); return; }
   const row = e.target.closest('.frow');
   if (!row) return;
   const f = state.filters[+row.dataset.i];
@@ -330,7 +330,7 @@ view.addEventListener('submit', e => {
     if (f.id) { // yalnızca kategori ve not
       const p = state.portfolio.find(x => x.id === f.id);
       if (p) { p.cat = f.cat; p.note = (f.note || '').trim() || null; }
-      ui.pfForm = null; persist(); renderPortfolio(); return;
+      ui.pfForm = null; persist(); renderPf(); return;
     }
     const cash = asset && f.sym === 'TRY';
     const qty = ASSETS[f.sym]?.crypto ? numDec(f.qty) : num(f.qty), price = cash ? 1 : num(f.cost), fee = f.fee ? num(f.fee) : 0;
@@ -347,12 +347,12 @@ view.addEventListener('submit', e => {
     if (err) { msg.textContent = err; return; }
     if (isNew && !state.portfolio.includes(pos)) state.portfolio.push(pos);
     if (f.note?.trim()) pos.note = f.note.trim();
-    ui.pfForm = null; persist(); renderPortfolio(); return;
+    ui.pfForm = null; persist(); renderPf(); return;
   }
   if (e.target.id === 'txForm') {
     e.preventDefault(); txReadForm();
     const f = ui.txForm, p = state.portfolio.find(x => x.id === f.pid), msg = $('#txMsg');
-    if (!p) { ui.txForm = null; renderPortfolio(); return; }
+    if (!p) { ui.txForm = null; renderPf(); return; }
     const fixed = isCash(p);
     const qty = isCrypto(p) ? numDec(f.qty) : num(f.qty), price = fixed ? 1 : num(f.price), fee = !fixed && f.fee ? num(f.fee) : 0;
     if (!f.date) { msg.textContent = 'Tarih girin.'; return; }
@@ -363,7 +363,7 @@ view.addEventListener('submit', e => {
     if (isCoin(p)) { const e2 = toTl(tx, f.flow, price, fee); if (e2) { msg.textContent = e2; return; } }
     const err = applyTx(p, tx, fixed ? 'ext' : f.flow);
     if (err) { msg.textContent = err; return; }
-    ui.txForm = null; persist(); renderPortfolio(); return;
+    ui.txForm = null; persist(); renderPf(); return;
   }
   if (e.target.id !== 'saveForm') return;
   e.preventDefault();
@@ -383,6 +383,13 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
    ============================================================ */
 export let lastScroll = 0;
 let prevHash = '#/';
+const renderPf = () => (isSimple('portfoy') ? renderPortfolioSimple : renderPortfolio)();
+// Menü: Sade profilde Karşılaştır gizli; tarama sade ise adı "Hisse bul"
+function navSync() {
+  const sade = profile() === 'sade', find = isSimple('tarama');
+  document.querySelectorAll('[data-nav="karsilastir"]').forEach(a => { a.hidden = sade; });
+  document.querySelectorAll('[data-nav="tarama"]').forEach(a => { const t = [...a.childNodes].findLast(n => n.nodeType === 3); if (t) t.textContent = find ? 'Hisse bul' : 'Tarama'; });
+}
 // Hisse sayfasındaki "← Geri": hangi sayfadan gelindiyse oraya (doğrudan açıldıysa taramaya)
 document.addEventListener('click', e => {
   const a = e.target.closest?.('a[data-back]');
@@ -399,11 +406,12 @@ export function route() {
   const section = m ? 'hisse' : h.startsWith('#/karsilastir') ? 'karsilastir' : h.startsWith('#/aktar') ? 'aktar' : h.startsWith('#/portfoy') ? 'portfoy' : h.startsWith('#/rehber') ? 'rehber' : h.startsWith('#/sinyal') ? 'sinyal' : h.startsWith('#/tarama') ? 'tarama' : 'ana';
   if (section !== 'hisse') prevHash = h || '#/';
   document.querySelectorAll('[data-nav]').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === section));
+  navSync();
   // Görünüm profili: bölüm sade ise düz dilli sayfa (endeks sayfası her zaman ayrıntılı)
   if (m) (isSimple('hisse') && m[1].toUpperCase() !== 'XU100' ? renderStockSimple : renderDetail)(m[1].toUpperCase());
   else if (section === 'karsilastir') renderCompare();
   else if (section === 'aktar') renderTransfer(h.startsWith('#/aktar/') ? h.slice(8) : null);
-  else if (section === 'portfoy') renderPortfolio();
+  else if (section === 'portfoy') renderPf();
   else if (section === 'rehber') renderGuide();
   else if (section === 'sinyal') (isSimple('sinyal') && !h.startsWith('#/sinyal/arsiv') ? renderSignalsSimple : renderSignals)();
   else if (section === 'ana') (isSimple('ana') ? renderHomeSimple : renderHome)();
