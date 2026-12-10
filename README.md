@@ -151,7 +151,7 @@ bozar); herhangi bir ölçekte kırılım sinyaldir. Stop giriş − 2 ATR (böl
 tut, takip eden stop, sabit 2R / 3R. Kırılım günü için hacim/kapanış şartı yok.
 
 İşlem arşivi (sinyaller sayfasında sağ üstteki düğme, `#/sinyal/arsiv`): her stratejinin varsayılan çıkışla son 4 yılda
-sonuçlanan bütün işlemleri `data/trades.json` dosyasına yazılır (`fetch_data.archive_rows`; sütunlar `ARCHIVE_COLS`; açık
+sonuçlanan bütün işlemleri `data/trades.json` dosyasına yazılır (`publish_signals.archive_rows`; sütunlar `ARCHIVE_COLS`; açık
 işlemler sonuçlanınca arşive geçer), yalnızca arşiv açılınca yüklenir. Strateji, periyot, endeks, yıl, sonuç, çıkış nedeni ve
 hisse filtreleri; özet, strateji kırılımı, CSV indirme. Hisse koduna gelince (basılı tutunca) sinyal sayfasındaki kurulum
 çizimi açılır: mumlar hissenin günlük fiyat dosyasından (`data/hist`, 2 yıl; daha eskisi `data/histx`) gerektiğinde yüklenir.
@@ -238,7 +238,7 @@ temettüler eklenir. Düzeltmeler iş akışı kaydında listelenir.
 **Yayın ve veri ayrımı** (`.github/workflows/update.yml`): veri dosyaları depoda tutulmaz, her yayında Actions içinde üretilir.
 Başarılı her veri güncellemesinden sonra `site/data` GitHub önbelleğine (`sitedata-<çalışma>`) kaydedilir. Yalnızca `web/`,
 `tests/` ya da belge (`*.md`) değişen gönderimlerde veri indirilmez, son kaydedilen veriyle yayınlanır (arayüz dakikalar içinde
-gelir). Veri indirme başarısız olursa (ör. Yahoo hisselerin son gününü vermedi, `fetch_data.StaleData`) iş durmaz: son sağlam
+gelir). Veri indirme başarısız olursa (ör. Yahoo hisselerin son gününü vermedi, `prices.StaleData`) iş durmaz: son sağlam
 veri geri yüklenir, arayüz onunla yayınlanır ve iş akışı kaydında uyarı görünür; veri hiçbir zaman geriye gitmez.
 
 **Kalıcı veri arşivi** (`scripts/archive.py`, depoda ayrı `veri` dalı): veri başarıyla güncellendiğinde iş akışı arşive yazar
@@ -266,9 +266,13 @@ scripts/dev.sh --real   # gerçek veriyle
 node --test tests/*.test.mjs   # portföy hesap testleri (yayından önce GitHub'da da çalışır)
 ```
 
-Kod yapısı: `scripts/` veri çekme (Python), `web/` arayüz — `web/js/` altında modüller
-(`pfcore.js` portföy hesapları, `portfolio.js` portföy ekranı, `screener.js` tarama, `detail.js` hisse sayfası,
-`sync.js` Gist senkronu …), `web/ind.js` göstergeler, `tests/` testler.
+Kod yapısı: `scripts/` veri çekme (Python) — `fetch_data.py` ana akış; adımları `sources.py` (evren, pazarlar,
+tedbirler, temettü takvimi, varlık fiyatları), `prices.py` (fiyat indirme, eksik gün koruması, örnek veri),
+`stock_metrics.py` (hisse göstergeleri, destek/direnç, skorlar), `publish_signals.py` (sinyal yayını, işlem arşivi),
+`output.py` (özet ve fiyat dosyaları). `web/` arayüz — `web/js/` altında modüller (`pfcore.js` portföy hesapları,
+`portfolio.js` portföy ekranı, `screener.js` tarama, `detail.js` hisse sayfası, `simple.js` sade görünüm,
+`sync.js` Gist senkronu, `util.js` ortak biçim yardımcıları; düğme eylemleri her modülde `onClick` ile kaydedilir,
+`actions.js`), `web/ind.js` göstergeler, `tests/` testler.
 
 ## Bilinen sınırlar
 

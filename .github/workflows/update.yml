@@ -88,7 +88,7 @@ jobs:
           fi
           python scripts/archive.py --restore --out arsiv --cache .cache
 
-      # Veri indirme başarısız olursa (ör. Yahoo hisselerin son gününü henüz vermedi; bkz. fetch_data.StaleData) iş durmaz:
+      # Veri indirme başarısız olursa (ör. Yahoo hisselerin son gününü henüz vermedi; bkz. prices.StaleData) iş durmaz:
       # aşağıda son sağlam veri geri yüklenir ve arayüz onunla yayınlanır. Veri hiçbir zaman geriye gitmez.
       - name: Veriyi çek
         id: fetch
