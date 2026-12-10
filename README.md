@@ -286,3 +286,7 @@ Kod yapısı: `scripts/` veri çekme (Python), `web/` arayüz — `web/js/` alt�
 - Ichimoku bulutu bugünkü tarihe hizalı çizilir (26 günlük ileri kısım gösterilmez).
 - Temettü kaynakları küçük şirketlerde birbirini tutmayabilir; fiyatın %1'inden küçük farklar düzeltilmez.
 - Kişisel kullanım içindir, yatırım tavsiyesi değildir.
+
+## Araştırma
+
+Stratejilerin ve piyasa kademesinin arkasındaki deney betikleri `research/` altında (bkz. `research/README.md`). Site bu klasörü kullanmaz.
