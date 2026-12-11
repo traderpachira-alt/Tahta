@@ -1,5 +1,5 @@
 {
-"guncelleme":"2026-12-11T10:32:58+00:00",
+"guncelleme":"2026-12-11T10:47:49+00:00",
 "sinyaller":{
 "donchian|1D|AHGAZ|2026-09-11":{
 "cikis":{
@@ -912,6 +912,17 @@
 "s0":104.17,
 "sonradan":true,
 "t":"PKENT",
+"tf":"4H"
+},
+"morningstar|4H|RTALB|2026-12-11 18:00":{
+"d":"2026-12-11 18:00",
+"e":1.96,
+"idx":"TÜM",
+"ilk":"2026-12-11T10:47:49+00:00",
+"info":null,
+"k":"morningstar",
+"s0":1.878,
+"t":"RTALB",
 "tf":"4H"
 },
 "morningstar|4H|YKBNK|2026-11-04 13:30":{
