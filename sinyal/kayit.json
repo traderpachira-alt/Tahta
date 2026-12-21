@@ -1,5 +1,5 @@
 {
-"guncelleme":"2026-12-21T12:03:00+00:00",
+"guncelleme":"2026-12-21T12:17:56+00:00",
 "sinyaller":{
 "divrun|1D|MERIT|2026-10-12":{
 "cikis":{
@@ -1604,6 +1604,17 @@
 "s0":259.74,
 "sonradan":true,
 "t":"TOASO",
+"tf":"4H"
+},
+"risebaby|4H|TSPOR|2026-12-21 13:30":{
+"d":"2026-12-21 13:30",
+"e":0.7201,
+"idx":"TÜM",
+"ilk":"2026-12-21T12:17:56+00:00",
+"info":null,
+"k":"risebaby",
+"s0":0.6793,
+"t":"TSPOR",
 "tf":"4H"
 },
 "risebaby|4H|TUKAS|2026-09-21 18:00":{
