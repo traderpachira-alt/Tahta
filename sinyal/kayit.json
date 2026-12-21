@@ -1,5 +1,5 @@
 {
-"guncelleme":"2026-12-21T07:32:59+00:00",
+"guncelleme":"2026-12-21T07:47:49+00:00",
 "sinyaller":{
 "divrun|1D|MERIT|2026-10-12":{
 "cikis":{
@@ -373,6 +373,19 @@
 },
 "k":"donchian",
 "s0":14.115,
+"t":"OZYSR",
+"tf":"1D"
+},
+"donchian|1D|OZYSR|2026-12-21":{
+"d":"2026-12-21",
+"e":16.23,
+"idx":"TÜM",
+"ilk":"2026-12-21T07:47:49+00:00",
+"info":{
+"top":15.3
+},
+"k":"donchian",
+"s0":15.172,
 "t":"OZYSR",
 "tf":"1D"
 },
@@ -764,6 +777,17 @@
 "s0":44.755,
 "sonradan":true,
 "t":"AHGAZ",
+"tf":"4H"
+},
+"morningstar|4H|BETAE|2026-12-21 13:30":{
+"d":"2026-12-21 13:30",
+"e":45.74,
+"idx":"TÜM",
+"ilk":"2026-12-21T07:47:49+00:00",
+"info":null,
+"k":"morningstar",
+"s0":43.796,
+"t":"BETAE",
 "tf":"4H"
 },
 "morningstar|4H|CCOLA|2026-10-09 13:30":{
@@ -1540,6 +1564,17 @@
 "s0":11.532,
 "sonradan":true,
 "t":"KNFRT",
+"tf":"4H"
+},
+"risebaby|4H|MANAS|2026-12-21 13:30":{
+"d":"2026-12-21 13:30",
+"e":5.04,
+"idx":"TÜM",
+"ilk":"2026-12-21T07:47:49+00:00",
+"info":null,
+"k":"risebaby",
+"s0":4.305,
+"t":"MANAS",
 "tf":"4H"
 },
 "risebaby|4H|TOASO|2026-09-17 13:30":{
