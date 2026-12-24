@@ -1,5 +1,5 @@
 {
-"guncelleme":"2026-12-24T14:48:16+00:00",
+"guncelleme":"2026-12-24T14:59:14+00:00",
 "sinyaller":{
 "divrun|1D|MERIT|2026-10-12":{
 "cikis":{
@@ -52,6 +52,19 @@
 "k":"donchian",
 "s0":40.285,
 "sonradan":true,
+"t":"AHGAZ",
+"tf":"1D"
+},
+"donchian|1D|AHGAZ|2026-12-24":{
+"d":"2026-12-24",
+"e":49.32,
+"idx":"100",
+"ilk":"2026-12-24T14:59:14+00:00",
+"info":{
+"top":49.3
+},
+"k":"donchian",
+"s0":46.454,
 "t":"AHGAZ",
 "tf":"1D"
 },
