@@ -1,5 +1,5 @@
 {
-"guncelleme":"2026-12-24T13:03:40+00:00",
+"guncelleme":"2026-12-24T13:19:31+00:00",
 "sinyaller":{
 "divrun|1D|MERIT|2026-10-12":{
 "cikis":{
@@ -834,6 +834,17 @@
 "k":"morningstar",
 "s0":43.796,
 "t":"BETAE",
+"tf":"4H"
+},
+"morningstar|4H|BIMAS|2026-12-24 18:00":{
+"d":"2026-12-24 18:00",
+"e":395.5,
+"idx":"30",
+"ilk":"2026-12-24T13:19:31+00:00",
+"info":null,
+"k":"morningstar",
+"s0":389.61,
+"t":"BIMAS",
 "tf":"4H"
 },
 "morningstar|4H|CCOLA|2026-10-09 13:30":{
