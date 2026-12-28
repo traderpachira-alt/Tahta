@@ -1,5 +1,5 @@
 {
-"guncelleme":"2026-12-28T09:32:58+00:00",
+"guncelleme":"2026-12-28T09:47:28+00:00",
 "sinyaller":{
 "divrun|1D|MERIT|2026-10-12":{
 "cikis":{
@@ -1095,6 +1095,17 @@
 "k":"morningstar",
 "s0":1.878,
 "t":"RTALB",
+"tf":"4H"
+},
+"morningstar|4H|TOASO|2026-12-28 13:30":{
+"d":"2026-12-28 13:30",
+"e":292.0,
+"idx":"30",
+"ilk":"2026-12-28T09:47:28+00:00",
+"info":null,
+"k":"morningstar",
+"s0":282.48,
+"t":"TOASO",
 "tf":"4H"
 },
 "morningstar|4H|YKBNK|2026-11-04 13:30":{
